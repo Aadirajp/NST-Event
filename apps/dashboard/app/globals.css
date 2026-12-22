@@ -418,6 +418,140 @@ a:focus-visible {
   color: var(--nst-night-ink);
 }
 
+/* Override Ant Design's unlayered global `a { color; background-color }` inside pixel theme */
+.nst-pixel-theme a,
+.nst-pixel-theme a:visited {
+  color: inherit;
+  text-decoration: none;
+}
+
+.nst-nav-link,
+.nst-nav-link:visited {
+  color: #f4f0e1 !important;
+  text-shadow: 0 2px 6px rgba(6, 20, 49, 0.7);
+  transition: color 0.15s ease;
+}
+
+.nst-nav-link:hover,
+.nst-nav-link:focus-visible,
+.nst-nav-link.nst-nav-active {
+  color: #a8e27c !important;
+}
+
+.nst-btn-primary,
+.nst-btn-primary:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background-color: #a8e27c !important;
+  color: #0b1f4b !important;
+  border: 2px solid #061431 !important;
+  box-shadow: 4px 4px 0 0 #061431;
+  font-family: var(--nst-font-hud);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.14s ease;
+}
+
+.nst-btn-primary:hover {
+  background-color: #bce998 !important;
+  color: #0b1f4b !important;
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 0 #061431;
+}
+
+.nst-btn-primary:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 0 #061431;
+}
+
+.nst-btn-secondary,
+.nst-btn-secondary:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  background-color: rgba(6, 20, 49, 0.88) !important;
+  color: #f4f0e1 !important;
+  border: 2px solid #6ad5e7 !important;
+  box-shadow: 4px 4px 0 0 #061431;
+  font-family: var(--nst-font-hud);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none !important;
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.14s ease,
+    color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.nst-btn-secondary:hover {
+  background-color: #0b1f4b !important;
+  border-color: #a8e27c !important;
+  color: #a8e27c !important;
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 0 #061431;
+}
+
+.nst-btn-secondary:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 0 #061431;
+}
+
+.nst-btn-paper,
+.nst-btn-paper:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  background-color: #f4f0e1 !important;
+  color: #0b1f4b !important;
+  border: 2px solid #061431 !important;
+  box-shadow: 4px 4px 0 0 #061431;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.14s ease;
+}
+
+.nst-btn-paper:hover {
+  background-color: #ffffff !important;
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 0 #061431;
+}
+
+.nst-link-mint,
+.nst-link-mint:visited {
+  color: #a8e27c !important;
+}
+.nst-link-mint:hover {
+  color: #f4f0e1 !important;
+}
+
+.nst-link-cyan,
+.nst-link-cyan:visited {
+  color: #1c61a1 !important;
+}
+.nst-link-cyan:hover {
+  color: #0b1f4b !important;
+}
+
+.nst-link-footer,
+.nst-link-footer:visited {
+  color: #a7b6d6 !important;
+}
+.nst-link-footer:hover {
+  color: #f4f0e1 !important;
+}
+
 .font-pixel-display {
   font-family: var(--nst-font-display);
   letter-spacing: 0.02em;

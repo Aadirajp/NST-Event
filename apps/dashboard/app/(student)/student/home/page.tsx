@@ -163,13 +163,13 @@ export default function StudentHomePage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/student/campus/discover"
-                className="inline-flex items-center gap-2 px-5 py-3 bg-[#a8e27c] hover:bg-[#bce998] text-[#0b1f4b] border-2 border-[#061431] font-pixel-hud text-[11px] pixel-shadow"
+                className="nst-btn-primary px-5 py-3 text-[11px]"
               >
                 <Compass className="w-4 h-4" /> Discover Events
               </Link>
               <Link
                 href="/student/events"
-                className="inline-flex items-center gap-2 px-5 py-3 bg-[#061431]/80 hover:bg-[#061431] text-[#f4f0e1] border-2 border-[#6ad5e7]/60 font-pixel-hud text-[11px] pixel-shadow"
+                className="nst-btn-secondary px-5 py-3 text-[11px]"
               >
                 <QrCode className="w-4 h-4" /> My Passes
               </Link>

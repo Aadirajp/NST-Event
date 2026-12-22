@@ -337,12 +337,12 @@ export function LandingExperience({
             </div>
           </Link>
 
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-7 font-pixel-hud text-[11px] text-[#f4f0e1]/90">
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-7 font-pixel-hud text-[11px]">
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                className={`nst-underline-draw py-1.5 hover:text-[#a8e27c] transition-colors ${
+                className={`nst-underline-draw nst-nav-link py-1.5 ${
                   activeNav === item.id && scrolled ? 'nst-nav-active' : ''
                 }`}
               >
@@ -354,13 +354,13 @@ export function LandingExperience({
           <div className="flex items-center gap-2.5 sm:gap-3">
             <Link
               href="/student/home"
-              className="hidden sm:inline-flex items-center px-3.5 py-2 font-pixel-hud text-[10px] text-[#f4f0e1] border-2 border-[#6ad5e7]/60 bg-[#0b1f4b]/75 hover:border-[#a8e27c] hover:text-[#a8e27c] transition-colors"
+              className="hidden sm:inline-flex nst-btn-secondary px-4 py-2 text-[10px]"
             >
               Student Hub
             </Link>
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 px-4 py-2 font-pixel-hud text-[10px] sm:text-[11px] bg-[#a8e27c] text-[#0b1f4b] border-2 border-[#061431] pixel-shadow hover:bg-[#bce998]"
+              className="nst-btn-primary px-4 py-2 text-[10px] sm:text-[11px]"
             >
               Sign In
             </Link>
@@ -479,12 +479,8 @@ export function LandingExperience({
               Newton School of Technology · ADYPU Pune
             </div>
 
-            <h1 className="relative inline-block font-pixel-display text-[clamp(74px,15vw,172px)] leading-[0.82] text-[#f4f0e1] drop-shadow-[0_6px_0_#061431] select-none overflow-hidden px-3">
+            <h1 className="relative inline-block font-pixel-display text-[clamp(74px,15vw,172px)] leading-[0.82] text-[#f4f0e1] drop-shadow-[0_6px_0_#061431] select-none px-3">
               NST EVENTS
-              <span
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent animate-nst-shine"
-                aria-hidden="true"
-              />
             </h1>
 
             <p className="mt-6 max-w-2xl mx-auto text-base sm:text-lg lg:text-xl text-[#f4f0e1]/95 leading-relaxed font-medium drop-shadow-[0_2px_4px_rgba(6,20,49,0.55)]">
@@ -496,14 +492,14 @@ export function LandingExperience({
             <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
               <Link
                 href="/student/campus/discover"
-                className="group inline-flex items-center gap-2.5 px-7 py-3.5 bg-[#a8e27c] hover:bg-[#bce998] text-[#0b1f4b] border-2 border-[#061431] font-pixel-hud text-xs sm:text-[13px] pixel-shadow"
+                className="group nst-btn-primary px-7 py-3.5 text-xs sm:text-[13px]"
               >
                 Go to Events
                 <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1" />
               </Link>
               <Link
                 href="/student/home"
-                className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#061431]/80 hover:bg-[#061431] text-[#f4f0e1] border-2 border-[#6ad5e7]/75 font-pixel-hud text-xs sm:text-[13px] pixel-shadow backdrop-blur-sm"
+                className="nst-btn-secondary px-7 py-3.5 text-xs sm:text-[13px]"
               >
                 Enter Student Hub
               </Link>
@@ -608,7 +604,7 @@ export function LandingExperience({
                 </div>
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 px-1 font-pixel-hud text-[10px] text-[#4a5d80]">
                   <span>Single Campus · V1 Ecosystem</span>
-                  <Link href="/students" className="text-[#1c61a1] hover:underline flex items-center gap-1">
+                  <Link href="/students" className="nst-link-cyan hover:underline flex items-center gap-1">
                     Browse Student Directory <ArrowRight className="w-3 h-3" />
                   </Link>
                 </div>
@@ -639,7 +635,7 @@ export function LandingExperience({
               </div>
               <Link
                 href="/student/campus/discover"
-                className="group inline-flex items-center gap-2 font-pixel-hud text-[11px] text-[#a8e27c] hover:text-[#f4f0e1] transition-colors shrink-0"
+                className="group nst-link-mint inline-flex items-center gap-2 font-pixel-hud text-[11px] transition-colors shrink-0"
               >
                 Open Full Discovery
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -835,7 +831,7 @@ export function LandingExperience({
               </div>
               <Link
                 href="/student/campus/clubs"
-                className="inline-flex items-center gap-2 font-pixel-hud text-[11px] text-[#1c61a1] hover:text-[#0b1f4b] transition-colors shrink-0"
+                className="nst-link-cyan inline-flex items-center gap-2 font-pixel-hud text-[11px] transition-colors shrink-0"
               >
                 View Club Directory <ArrowRight className="w-4 h-4" />
               </Link>
@@ -1316,13 +1312,13 @@ export function LandingExperience({
                   <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
                     <Link
                       href="/student/home"
-                      className="inline-flex items-center gap-2 px-7 py-3 bg-[#a8e27c] hover:bg-[#bce998] text-[#0b1f4b] border-2 border-[#061431] font-pixel-hud text-xs pixel-shadow"
+                      className="nst-btn-primary px-7 py-3 text-xs"
                     >
                       Open Student Home <ArrowRight className="w-4 h-4" />
                     </Link>
                     <Link
                       href="/projects"
-                      className="inline-flex items-center gap-2 px-6 py-3 bg-[#061431] text-[#f4f0e1] border-2 border-[#6ad5e7]/70 font-pixel-hud text-xs hover:border-[#a8e27c] transition-colors"
+                      className="nst-btn-secondary px-6 py-3 text-xs"
                     >
                       Student Projects
                     </Link>
@@ -1361,24 +1357,24 @@ export function LandingExperience({
           <div className="md:col-span-3">
             <div className="font-pixel-hud text-[10px] text-[#a8e27c] mb-4">Platform</div>
             <ul className="space-y-2.5 text-sm">
-              <li><Link href="/student/campus/discover" className="hover:text-[#f4f0e1] transition-colors">Discover Events</Link></li>
-              <li><Link href="/student/home" className="hover:text-[#f4f0e1] transition-colors">Student Hub</Link></li>
-              <li><Link href="/projects" className="hover:text-[#f4f0e1] transition-colors">Student Projects</Link></li>
-              <li><Link href="/students" className="hover:text-[#f4f0e1] transition-colors">Student Directory</Link></li>
+              <li><Link href="/student/campus/discover" className="nst-link-footer transition-colors">Discover Events</Link></li>
+              <li><Link href="/student/home" className="nst-link-footer transition-colors">Student Hub</Link></li>
+              <li><Link href="/projects" className="nst-link-footer transition-colors">Student Projects</Link></li>
+              <li><Link href="/students" className="nst-link-footer transition-colors">Student Directory</Link></li>
             </ul>
           </div>
 
           <div className="md:col-span-4">
             <div className="font-pixel-hud text-[10px] text-[#a8e27c] mb-4">Access & Info</div>
             <ul className="space-y-2.5 text-sm">
-              <li><Link href="/login" className="hover:text-[#f4f0e1] transition-colors">Institutional Sign In</Link></li>
-              <li><a href="#faq" className="hover:text-[#f4f0e1] transition-colors">FAQ & Role Model</a></li>
+              <li><Link href="/login" className="nst-link-footer transition-colors">Institutional Sign In</Link></li>
+              <li><a href="#faq" className="nst-link-footer transition-colors">FAQ & Role Model</a></li>
               <li>
                 <a
                   href="https://github.com/Aadirajp/NST-Event"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#f4f0e1] transition-colors inline-flex items-center gap-1.5"
+                  className="nst-link-footer transition-colors inline-flex items-center gap-1.5"
                 >
                   GitHub Repository <ExternalLink className="w-3.5 h-3.5" />
                 </a>

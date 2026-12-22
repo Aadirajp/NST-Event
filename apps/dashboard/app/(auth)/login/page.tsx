@@ -246,7 +246,7 @@ function LoginContent() {
       <div className="mb-5 flex items-center justify-between">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 font-pixel-hud text-[10px] text-[#f4f0e1]/90 hover:text-[#a8e27c] transition-colors"
+          className="nst-nav-link inline-flex items-center gap-2 font-pixel-hud text-[10px]"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Campus Home
         </Link>
@@ -337,7 +337,7 @@ function LoginContent() {
             onClick={handleLogin}
             disabled={isLoading}
             aria-label="Sign in with Google"
-            className="w-full inline-flex items-center justify-center gap-3 px-5 py-3.5 bg-[#f4f0e1] hover:bg-white text-[#0b1f4b] border-2 border-[#061431] font-semibold text-sm pixel-shadow cursor-pointer disabled:opacity-70"
+            className="w-full nst-btn-paper px-5 py-3.5 font-semibold text-sm disabled:opacity-70"
           >
             {isLoading ? (
               <>
@@ -359,7 +359,7 @@ function LoginContent() {
               id="btn-dev-student-bypass"
               type="button"
               onClick={handleDevBypass}
-              className="mt-3 w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#a8e27c] hover:bg-[#bce998] text-[#0b1f4b] border-2 border-[#061431] font-pixel-hud text-[10px] pixel-shadow cursor-pointer"
+              className="mt-3 w-full nst-btn-primary px-5 py-3 text-[10px]"
             >
               Preview Student Home →
             </button>
