@@ -108,6 +108,9 @@ export function LandingExperience({
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canHoverFine =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(pointer: fine) and (hover: hover)').matches;
 
     let rafId: number | null = null;
     let lastScrolled = false;
@@ -265,12 +268,16 @@ export function LandingExperience({
 
     kick();
     window.addEventListener('scroll', kick, { passive: true });
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    document.addEventListener('mouseleave', onDocumentLeave);
+    if (canHoverFine && !prefersReduced) {
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      document.addEventListener('mouseleave', onDocumentLeave);
+    }
     return () => {
       window.removeEventListener('scroll', kick);
-      window.removeEventListener('pointermove', onPointerMove);
-      document.removeEventListener('mouseleave', onDocumentLeave);
+      if (canHoverFine && !prefersReduced) {
+        window.removeEventListener('pointermove', onPointerMove);
+        document.removeEventListener('mouseleave', onDocumentLeave);
+      }
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, []);
@@ -278,7 +285,12 @@ export function LandingExperience({
   // Magnetic pull (±4px toward cursor + -3px hover lift) on Hero primary & secondary CTAs
   const handleMagneticMove = (e: React.PointerEvent<HTMLAnchorElement>) => {
     if (e.pointerType !== 'mouse') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !window.matchMedia('(pointer: fine) and (hover: hover)').matches
+    ) {
+      return;
+    }
     const el = e.currentTarget;
     const rect = el.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
@@ -407,20 +419,19 @@ export function LandingExperience({
             ================================================================ */}
         <section
           ref={heroSectionRef}
-          className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden pt-[84px]"
+          className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden pt-[72px] md:pt-[80px] lg:pt-[84px]"
           style={{
             background: 'linear-gradient(180deg, #1F4EA3 0%, #3A8EE6 55%, #89CCF7 100%)',
           }}
         >
-          {/* Full-bleed clean voxel daytime landscape (-18px parallax, scale 1.07 prevents edge gaps) */}
+          {/* Full-bleed clean voxel daytime landscape (28% center on mobile keeps castle + NST kid visible) */}
           <div
             ref={heroBgRef}
-            className="pointer-events-none absolute inset-0 will-change-transform"
+            className="nst-hero-bg-layer pointer-events-none absolute inset-0 will-change-transform"
             style={{
               transform: 'translate3d(0, 0, 0) scale(1.07)',
               backgroundImage: "url('/hero-bg.png?v=3')",
               backgroundSize: 'cover',
-              backgroundPosition: 'center',
               backgroundRepeat: 'no-repeat',
             }}
             aria-hidden="true"
@@ -428,6 +439,16 @@ export function LandingExperience({
             {/* Gentle 8s breathing sun halo aligned behind the castle sun disc */}
             <HeroSunRimGlow />
           </div>
+
+          {/* Mobile-only subtle radial dark-navy scrim strictly behind centered text for crisp contrast */}
+          <div
+            className="pointer-events-none absolute inset-0 z-[5] md:hidden"
+            style={{
+              background:
+                'radial-gradient(ellipse 88% 70% at 50% 52%, rgba(4, 10, 30, 0.62) 0%, rgba(4, 10, 30, 0.28) 58%, transparent 88%)',
+            }}
+            aria-hidden="true"
+          />
 
           {/* Sky / stars / layered drifting clouds / pixel birds (-10px parallax) */}
           <div
@@ -457,8 +478,8 @@ export function LandingExperience({
             <HeroBlossomPetals />
           </div>
 
-          {/* Cursor-reactive soft light halo + staggered pixel sparkle trail (GPU transform/opacity only) */}
-          <div className="pointer-events-none absolute inset-0 z-[6] overflow-hidden" aria-hidden="true">
+          {/* Cursor-reactive soft light halo + staggered pixel sparkle trail (desktop hover only) */}
+          <div className="pointer-events-none absolute inset-0 z-[6] hidden overflow-hidden md:block" aria-hidden="true">
             <div
               ref={cursorHaloRef}
               className="hero-cursor-halo absolute left-0 top-0 h-[240px] w-[240px] rounded-full will-change-transform"
@@ -494,11 +515,11 @@ export function LandingExperience({
             ))}
           </div>
 
-          {/* Right-Side Hero Content Stack (leaves castle, sun & boy+cat unobstructed) */}
-          <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-1 items-center px-5 py-16 sm:px-8 lg:px-12">
+          {/* Right-Side Hero Content Stack (centered with scrim on mobile, balanced right column on md+) */}
+          <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-1 items-center px-5 py-12 sm:px-8 md:py-16 lg:px-12">
             <div
               ref={heroContentRef}
-              className="mx-auto flex w-full max-w-[540px] flex-col items-center text-center will-change-transform lg:ml-auto lg:mr-0 lg:w-[48%] lg:max-w-[580px]"
+              className="mx-auto flex w-full max-w-[460px] flex-col items-center text-center will-change-transform md:ml-auto md:mr-0 md:w-[50%] md:max-w-[430px] lg:w-[48%] lg:max-w-[580px]"
             >
               {/* Eyebrow — NO pill box */}
               <p className="hero-reveal-eyebrow font-editorial mb-4 text-[10px] font-bold uppercase tracking-[0.22em] text-white drop-shadow-[0_2px_6px_rgba(4,15,40,0.55)] sm:text-[11px]">
@@ -538,13 +559,13 @@ export function LandingExperience({
                 </span>
               </div>
 
-              {/* Dual CTA Row (Shining Lime REGISTER + Dark-Glass EXPLORE EVENTS + Magnetic Pull) */}
-              <div className="hero-reveal-ctas mt-8 flex w-full max-w-md flex-col items-stretch justify-center gap-3.5 sm:max-w-none sm:flex-row sm:items-center sm:gap-4">
+              {/* Dual CTA Row (stacked 48px touch targets on mobile, side-by-side on sm+) */}
+              <div className="hero-reveal-ctas mt-7 flex w-full max-w-xs flex-col items-stretch justify-center gap-3 sm:mt-8 sm:max-w-none sm:flex-row sm:items-center sm:gap-4">
                 <Link
                   href="/login"
                   onPointerMove={handleMagneticMove}
                   onPointerLeave={handleMagneticLeave}
-                  className="nst-btn-primary px-8 py-3.5 text-sm font-extrabold tracking-widest"
+                  className="nst-btn-primary min-h-[48px] w-full px-7 py-3.5 text-sm font-extrabold tracking-widest sm:w-auto sm:px-8"
                 >
                   REGISTER
                 </Link>
@@ -552,7 +573,7 @@ export function LandingExperience({
                   href="#events"
                   onPointerMove={handleMagneticMove}
                   onPointerLeave={handleMagneticLeave}
-                  className="nst-btn-explore-day group px-8 py-3.5 text-sm font-extrabold tracking-widest"
+                  className="nst-btn-explore-day group min-h-[48px] w-full px-7 py-3.5 text-sm font-extrabold tracking-widest sm:w-auto sm:px-8"
                 >
                   EXPLORE EVENTS
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[6px]" />
@@ -593,9 +614,9 @@ export function LandingExperience({
               </h2>
             </ScrollReveal>
 
-            <div className="mt-12 grid grid-cols-1 items-center gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-14">
+            <div className="mt-10 grid grid-cols-1 items-center gap-8 lg:mt-16 lg:grid-cols-2 lg:gap-12">
               {/* Left Column: Framed CAMPUS GUIDE badge + pixel avatar + concise 3-line intro */}
-              <ScrollReveal className="lg:col-span-5" delayMs={80}>
+              <ScrollReveal delayMs={80}>
                 <div className="inline-flex w-full max-w-md items-center gap-4 border border-slate-300/80 bg-[#EFECE3] p-4 sm:p-5">
                   <div className="h-16 w-16 shrink-0 overflow-hidden border border-slate-300/80 bg-[#F7F5EE] sm:h-[72px] sm:w-[72px]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -638,7 +659,7 @@ export function LandingExperience({
               </ScrollReveal>
 
               {/* Right Column: Framed Campus Showcase Photo + Caption Strip */}
-              <ScrollReveal className="lg:col-span-7" delayMs={160}>
+              <ScrollReveal delayMs={160}>
                 <div className="overflow-hidden border border-slate-300/80 bg-[#EFECE3] shadow-[0_24px_56px_-28px_rgba(4,10,30,0.22)]">
                   <div className="aspect-[4/3] w-full overflow-hidden bg-[#F7F5EE]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -664,21 +685,21 @@ export function LandingExperience({
             </div>
 
             {/* Bottom 5-Column Stats Bar with Thin Light Borders */}
-            <ScrollReveal className="mt-16 border-t border-slate-300/80 pt-10 lg:mt-20" delayMs={200}>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-slate-300/80">
+            <ScrollReveal className="mt-12 border-t border-slate-300/80 pt-8 sm:mt-16 sm:pt-10 lg:mt-20" delayMs={200}>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-0 lg:gap-y-0 lg:divide-x lg:divide-slate-300/80">
                 {FEST_CONFIG.stats.map((stat, idx) => (
                   <div
                     key={stat.label}
-                    className={`flex flex-col py-4 lg:py-1 ${
+                    className={`flex flex-col py-1 ${
                       idx === 0 ? 'lg:pr-6' : idx === FEST_CONFIG.stats.length - 1 ? 'lg:pl-6' : 'lg:px-6'
                     }`}
                   >
                     <CountUpStat
                       target={stat.value}
                       suffix={stat.suffix}
-                      className="font-editorial text-4xl font-extrabold leading-none tracking-[-0.03em] text-[#0B1221] sm:text-5xl"
+                      className="font-editorial text-3xl font-extrabold leading-none tracking-[-0.03em] text-[#0B1221] sm:text-4xl lg:text-5xl"
                     />
-                    <span className="font-editorial mt-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#334155]">
+                    <span className="font-editorial mt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#334155] sm:mt-2.5 sm:text-[11px] sm:tracking-[0.2em]">
                       {stat.label}
                     </span>
                   </div>
@@ -711,13 +732,13 @@ export function LandingExperience({
         >
           <Starfield density="full" className="opacity-70" />
 
-          {/* Subtle drifting night clouds */}
-          <div className="pointer-events-none absolute left-[6%] top-12 w-32 opacity-20" aria-hidden="true">
+          {/* Subtle drifting night clouds (hidden on narrow mobile for 60fps battery savings) */}
+          <div className="pointer-events-none absolute left-[6%] top-12 hidden w-32 opacity-20 md:block" aria-hidden="true">
             <div className="animate-nst-drift" style={{ '--dur': '38s' } as React.CSSProperties}>
               <PixelCloud className="h-auto w-full" fill="#1E3563" shade="#071333" highlight="#38BDF8" />
             </div>
           </div>
-          <div className="pointer-events-none absolute right-[10%] top-28 w-28 opacity-15" aria-hidden="true">
+          <div className="pointer-events-none absolute right-[10%] top-28 hidden w-28 opacity-15 md:block" aria-hidden="true">
             <div className="animate-nst-drift" style={{ '--dur': '46s', '--delay': '-12s' } as React.CSSProperties}>
               <PixelCloud className="h-auto w-full" fill="#172C54" shade="#040A1E" highlight="#38BDF8" />
             </div>
@@ -777,7 +798,7 @@ export function LandingExperience({
                 onPointerMove={onTrackPointerMove}
                 onPointerUp={onTrackPointerUp}
                 onPointerLeave={onTrackPointerUp}
-                className="nst-events-track no-scrollbar flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4 pr-6 cursor-grab active:cursor-grabbing"
+                className="nst-events-track no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-4 snap-x snap-mandatory cursor-grab active:cursor-grabbing md:mx-0 md:gap-6 md:px-0"
               >
                 {eventCards.map((ev) => {
                   const svgBanner = !ev.isLiveBackendEvent ? (
@@ -864,7 +885,7 @@ export function LandingExperience({
                   return (
                     <div
                       key={ev.id}
-                      className="nst-event-slide w-[300px] sm:w-[320px] md:w-[340px] shrink-0 snap-start"
+                      className="nst-event-slide w-[270px] sm:w-[300px] md:w-[340px] shrink-0 snap-start"
                     >
                       {liveHref ? (
                         <Link
@@ -1146,15 +1167,15 @@ export function LandingExperience({
           <Starfield density="full" className="opacity-70" />
 
           <div className="relative z-10 mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-10">
-            <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
+            <div className="flex flex-col items-center gap-10 lg:flex-row lg:items-center lg:gap-14">
               {/* Left: Floating Pixel-Art Treasure Chest / Pass Crate */}
-              <ScrollReveal className="flex flex-col items-center justify-center lg:col-span-5">
-                <PixelPassChest />
+              <ScrollReveal className="flex w-full flex-col items-center justify-center lg:w-[42%]">
+                <PixelPassChest className="max-w-[260px] sm:max-w-[320px] lg:max-w-[340px]" />
               </ScrollReveal>
 
               {/* Right: Crisp Dark Bordered Glass Card */}
-              <ScrollReveal delayMs={100} className="lg:col-span-7">
-                <div className="border border-white/18 bg-[#0B1633]/88 p-7 backdrop-blur-md shadow-[0_28px_72px_-28px_rgba(0,0,0,0.85)] sm:p-10">
+              <ScrollReveal delayMs={100} className="w-full lg:w-[58%]">
+                <div className="border border-white/18 bg-[#0B1633]/88 p-6 backdrop-blur-md shadow-[0_28px_72px_-28px_rgba(0,0,0,0.85)] sm:p-9 lg:p-10">
                   <span className="font-pixel-hud inline-block border border-[#B6FF33]/40 bg-[#040A1E]/85 px-2.5 py-1 text-[9px] text-[#B6FF33]">
                     {FEST_CONFIG.name} • {FEST_CONFIG.city.toUpperCase()}
                   </span>
@@ -1168,14 +1189,14 @@ export function LandingExperience({
                   </p>
 
                   {/* Pricing Row — honest TBA state (no fabricated rupee price until backend pricing ships) */}
-                  <div className="mt-7 flex flex-wrap items-center gap-3.5 border-y border-white/12 py-5">
+                  <div className="mt-6 flex flex-wrap items-center gap-3 border-y border-white/12 py-5 sm:mt-7 sm:gap-3.5">
                     <span className="font-editorial text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-4xl">
                       TBA
                     </span>
                     <span className="font-editorial text-xs font-medium uppercase tracking-[0.14em] text-[#94A3B8]">
                       Pricing Announced Soon
                     </span>
-                    <span className="font-pixel-hud ml-auto bg-[#B6FF33] px-2.5 py-1 text-[10px] font-bold text-[#040A1E]">
+                    <span className="font-pixel-hud bg-[#B6FF33] px-2.5 py-1 text-[10px] font-bold text-[#040A1E] sm:ml-auto">
                       UP TO -25% OFF
                     </span>
                   </div>
@@ -1214,7 +1235,7 @@ export function LandingExperience({
                     onClick={() =>
                       showToast('All-Access Pass pricing and release dates will be announced soon — stay tuned!')
                     }
-                    className="nst-btn-primary mt-8 w-full py-3.5 text-sm font-extrabold tracking-widest"
+                    className="nst-btn-primary mt-8 min-h-[48px] w-full py-3.5 text-sm font-extrabold tracking-widest"
                   >
                     COMING SOON
                   </button>
@@ -1259,13 +1280,13 @@ export function LandingExperience({
                           aria-expanded={isOpen}
                           aria-controls={panelId}
                           onClick={() => setOpenFaq(isOpen ? null : idx)}
-                          className="group flex w-full cursor-pointer items-center justify-between gap-6 py-6 text-left"
+                          className="group flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-4 py-4 text-left sm:gap-6 sm:py-5"
                         >
-                          <div className="flex items-baseline gap-5 sm:gap-7">
+                          <div className="flex items-baseline gap-4 sm:gap-7">
                             <span className="font-mono text-xs font-semibold tabular-nums text-[#475569]">
                               {num}
                             </span>
-                            <span className="font-editorial text-base font-bold text-[#0B1221] transition-colors group-hover:text-[#0284C7] sm:text-lg">
+                            <span className="font-editorial text-[15px] font-bold text-[#0B1221] transition-colors group-hover:text-[#0284C7] sm:text-lg">
                               {item.q}
                             </span>
                           </div>
@@ -1284,7 +1305,7 @@ export function LandingExperience({
                           data-open={isOpen ? 'true' : 'false'}
                         >
                           <div className="fest-accordion-inner">
-                            <p className="pb-6 pl-9 pr-10 text-sm leading-[1.75] text-[#1E293B] sm:pl-12 sm:text-[15px]">
+                            <p className="pb-5 pl-8 pr-2 text-sm leading-[1.75] text-[#1E293B] sm:pb-6 sm:pl-12 sm:pr-10 sm:text-[15px]">
                               {item.a}
                             </p>
                           </div>

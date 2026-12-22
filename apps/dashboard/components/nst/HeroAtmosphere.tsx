@@ -140,11 +140,11 @@ export function HeroSunRimGlow() {
 export function HeroFloatingCloudElements() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      {/* Back cloud layer (~65% opacity, 70s–90s linear drift) */}
+      {/* Back cloud layer (~65% opacity, 70s–90s linear drift; fewer clouds on mobile) */}
       {BACK_CLOUDS.map((c, i) => (
         <div
           key={`back-${i}`}
-          className="hero-cloud-back absolute left-0 will-change-transform"
+          className={`hero-cloud-back absolute left-0 will-change-transform ${i >= 2 ? 'hidden md:block' : ''}`}
           style={
             {
               top: c.top,
@@ -160,11 +160,11 @@ export function HeroFloatingCloudElements() {
         </div>
       ))}
 
-      {/* Front cloud layer (~90% opacity, 45s–60s linear drift) */}
+      {/* Front cloud layer (~90% opacity, 45s–60s linear drift; 1 front cloud on mobile) */}
       {FRONT_CLOUDS.map((c, i) => (
         <div
           key={`front-${i}`}
-          className="hero-cloud-front absolute left-0 will-change-transform"
+          className={`hero-cloud-front absolute left-0 will-change-transform ${i >= 1 ? 'hidden md:block' : ''}`}
           style={
             {
               top: c.top,
@@ -193,7 +193,7 @@ export function HeroPixelBirds() {
       {PIXEL_BIRDS.map((b, i) => (
         <div
           key={i}
-          className="hero-bird-flight absolute left-0 will-change-transform"
+          className={`hero-bird-flight absolute left-0 will-change-transform ${i >= 3 ? 'hidden md:block' : ''}`}
           style={
             {
               top: b.top,
@@ -254,7 +254,7 @@ export function HeroSkySparkles() {
       {SKY_SPARKLES.map((s, i) => (
         <span
           key={i}
-          className="hero-sky-twinkle absolute block will-change-transform"
+          className={`hero-sky-twinkle absolute block will-change-transform ${i >= 6 ? 'hidden md:block' : ''}`}
           style={
             {
               left: `${s.left}%`,
@@ -283,7 +283,7 @@ export function HeroBlossomPetals() {
       {BLOSSOM_PETALS.map((p, i) => (
         <span
           key={i}
-          className="hero-petal-outer absolute block will-change-transform"
+          className={`hero-petal-outer absolute block will-change-transform ${i >= 5 ? 'hidden md:block' : ''}`}
           style={
             {
               left: `${p.left}%`,

@@ -331,7 +331,7 @@ export default async function PublicEventPage({ params }: PageProps) {
   ];
 
   return (
-    <EventDetailShell>
+    <EventDetailShell hasMobileBar>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
@@ -346,8 +346,8 @@ export default async function PublicEventPage({ params }: PageProps) {
           background: 'linear-gradient(180deg, #133D8C 0%, #0E2F6F 52%, #0B2252 100%)',
         }}
       >
-        {/* Subtle drifting pixel clouds & sparkles on the right behind artwork */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        {/* Subtle drifting pixel clouds & sparkles on the right behind artwork (hidden on narrow mobile) */}
+        <div className="pointer-events-none absolute inset-0 hidden overflow-hidden sm:block" aria-hidden="true">
           <div className="absolute right-[4%] top-8 w-36 opacity-25">
             <div className="animate-nst-drift" style={{ '--dur': '34s' } as React.CSSProperties}>
               <PixelCloud className="h-auto w-full" fill="#DCEFFC" shade="#8CC2EE" highlight="#FFFFFF" />
@@ -452,12 +452,15 @@ export default async function PublicEventPage({ params }: PageProps) {
         </div>
       </section>
 
-      <PixelVoxelDivider from="#0B2252" to="#F7F5EE" mid="#46659C" accent="#C7D4E5" />
+      <PixelVoxelDivider from="#0B2252" to="#F7F5EE" />
 
       {/* ================================================================
           MAIN 2-COLUMN EDITORIAL BODY (WARM CREAM #F7F5EE)
           ================================================================ */}
-      <section className="relative bg-[#F7F5EE] text-[#111827] nst-dots-paper py-14 sm:py-20">
+      <section
+        className="nst-cream-section relative bg-[#F7F5EE] text-[#0B1221] nst-dots-paper py-12 sm:py-20"
+        style={{ backgroundColor: '#F7F5EE', color: '#0B1221' }}
+      >
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10">
           {event.state === 'CANCELLED' && (
             <div className="mb-8 flex items-start gap-3 border border-rose-500/40 bg-rose-50 p-4 text-rose-900">
@@ -708,7 +711,52 @@ export default async function PublicEventPage({ params }: PageProps) {
         </div>
       </section>
 
-      <PixelVoxelDivider from="#F7F5EE" to="#040A1E" mid="#64748B" accent="#1E3056" flip />
+      <PixelVoxelDivider from="#F7F5EE" to="#040A1E" flip />
+
+      {/* Compact Fixed Bottom Action Bar on Mobile & Tablet (< 1024px) */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/15 bg-[#040A1E]/96 px-4 pt-3 backdrop-blur-md shadow-[0_-12px_32px_-12px_rgba(0,0,0,0.75)] lg:hidden"
+        style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
+      >
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-4">
+          <div className="min-w-0">
+            <span className="font-editorial block text-[10px] font-bold uppercase tracking-[0.18em] text-[#94A3B8]">
+              ENTRY • {isTeam ? 'TEAM' : 'SOLO'}
+            </span>
+            <span className="font-editorial block truncate text-sm font-extrabold text-white">
+              Free{' '}
+              <span className="font-medium text-[#CBD5E1]">
+                • {isClosed ? 'Closed' : isNotStarted ? 'Soon' : 'Open'}
+              </span>
+            </span>
+          </div>
+
+          {regMode === 'NOT_REQUIRED' ? (
+            <span className="inline-flex min-h-[44px] shrink-0 items-center justify-center border border-emerald-400/60 bg-emerald-500/15 px-4 font-editorial text-xs font-extrabold uppercase tracking-[0.12em] text-emerald-300">
+              OPEN ENTRY
+            </span>
+          ) : isClosed ? (
+            <button
+              type="button"
+              disabled
+              className="inline-flex min-h-[44px] shrink-0 cursor-not-allowed items-center justify-center border border-white/20 bg-white/8 px-4 font-editorial text-xs font-extrabold uppercase tracking-[0.12em] text-[#94A3B8]"
+            >
+              CLOSED
+            </button>
+          ) : isNotStarted ? (
+            <span className="inline-flex min-h-[44px] shrink-0 items-center justify-center border border-white/25 bg-white/8 px-4 font-editorial text-xs font-extrabold uppercase tracking-[0.12em] text-white">
+              OPENS SOON
+            </span>
+          ) : (
+            <Link
+              href={`/student/events/${event.id}`}
+              className="nst-btn-primary inline-flex min-h-[44px] shrink-0 items-center justify-center px-5 text-xs font-extrabold tracking-widest"
+            >
+              REGISTER NOW
+            </Link>
+          )}
+        </div>
+      </div>
     </EventDetailShell>
   );
 }

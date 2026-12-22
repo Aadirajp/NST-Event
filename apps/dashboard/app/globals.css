@@ -331,6 +331,11 @@
   }
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -453,12 +458,19 @@ a:focus-visible {
   align-items: center;
   color: rgba(248, 250, 252, 0.88) !important;
   font-family: var(--nst-font-editorial);
-  font-size: 14.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   transition: color 0.2s var(--nst-ease-out), transform 0.2s var(--nst-ease-out);
   will-change: transform;
+}
+
+@media (min-width: 1024px) {
+  .nst-nav-link,
+  .nst-nav-link:visited {
+    font-size: 14px;
+  }
 }
 
 .nst-nav-link:hover,
@@ -833,11 +845,21 @@ a:focus-visible {
   color: #FFFFFF !important;
 }
 
+.nst-hero-bg-layer {
+  background-position: 28% center;
+}
+
+@media (min-width: 768px) {
+  .nst-hero-bg-layer {
+    background-position: center center;
+  }
+}
+
 .nst-events-track {
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
-  gap: 1.5rem !important;
+  gap: 1rem !important;
   overflow-x: auto !important;
   scroll-snap-type: x mandatory !important;
   padding-bottom: 1rem !important;
@@ -846,21 +868,24 @@ a:focus-visible {
 
 .nst-event-slide {
   flex: 0 0 auto !important;
-  width: 300px !important;
-  min-width: 300px !important;
-  max-width: 300px !important;
+  width: 270px !important;
+  min-width: 270px !important;
+  max-width: 270px !important;
   scroll-snap-align: start !important;
 }
 
 @media (min-width: 640px) {
   .nst-event-slide {
-    width: 320px !important;
-    min-width: 320px !important;
-    max-width: 320px !important;
+    width: 300px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
   }
 }
 
 @media (min-width: 768px) {
+  .nst-events-track {
+    gap: 1.5rem !important;
+  }
   .nst-event-slide {
     width: 340px !important;
     min-width: 340px !important;
@@ -1916,7 +1941,14 @@ html.light .me-calendar-container {
     drop-shadow(0 0 9px rgba(56, 228, 255, 0.48));
 }
 
-@media (pointer: fine) {
+@media (pointer: coarse), (hover: none) {
+  .hero-cursor-halo,
+  .hero-cursor-sparkle {
+    display: none !important;
+  }
+}
+
+@media (pointer: fine) and (hover: hover) {
   body {
     cursor: url('/cursors/diamond-sword.png') 2 2, auto;
   }

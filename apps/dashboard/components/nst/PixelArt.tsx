@@ -317,7 +317,7 @@ export function PixelVoxelDivider({
       <svg
         viewBox="0 0 1200 40"
         preserveAspectRatio="none"
-        className="w-full h-7 sm:h-9 md:h-10 block"
+        className="w-full h-6 md:h-10 block"
         shapeRendering="crispEdges"
       >
         <rect x="0" y="30" width="1200" height="10" fill={to} />
