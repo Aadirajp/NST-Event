@@ -11,7 +11,7 @@ import { BackButton } from '../ui/BackButton';
 import { StudentNotificationPopover } from '../notifications/StudentNotificationPopover';
 import { useClubAdmin } from './ClubAdminProvider';
 import { ClubAdminToggle } from './ClubAdminToggle';
-import { NstLogoMark } from '../brand/NstLogo';
+import { NstPixelLogo } from '../nst/PixelArt';
 import { isPlatformAdmin, isFacultyAdmin } from '../../lib/auth-helpers';
 import { StudentFooter } from '../brand/StudentFooter';
 import { useRealtimeNotifications } from '../../hooks/useRealtimeNotifications';
@@ -39,140 +39,204 @@ const adminNavItems = [
 ];
 
 const shellStyles = `
-  /* Scoped Light Theme Overrides for Student Shell */
+  /* Retro-Fantasy Pixel-World Fest Theme Overrides (Dark Starry Navy Default) */
+  .student-shell-wrapper {
+    background-color: #060D21 !important;
+    color: #F8FAFC !important;
+    font-family: var(--nst-font-body, 'Inter', sans-serif);
+  }
+
+  .student-app-header {
+    background-color: rgba(6, 13, 33, 0.9) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+    color: #F8FAFC !important;
+    backdrop-filter: blur(12px) !important;
+  }
+
+  .student-app-header .brand-logo-text {
+    color: #F8FAFC !important;
+  }
+
+  .student-app-header .nav-link-item {
+    color: rgba(248, 250, 252, 0.74) !important;
+    font-family: var(--nst-font-editorial, 'Plus Jakarta Sans', 'Inter', sans-serif) !important;
+    letter-spacing: 0.15em !important;
+  }
+
+  .student-app-header .nav-link-item:hover,
+  .student-app-header .nav-link-item-active {
+    color: #B6FF33 !important;
+  }
+
+  .campus-dropdown-menu {
+    background: rgba(11, 23, 54, 0.98) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    box-shadow: 0 20px 48px -16px rgba(0, 0, 0, 0.8) !important;
+    backdrop-filter: blur(12px);
+  }
+
+  .campus-dropdown-item {
+    color: #CBD5E1 !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.1) !important;
+    font-family: var(--nst-font-editorial, 'Plus Jakarta Sans', 'Inter', sans-serif) !important;
+  }
+
+  .campus-dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #B6FF33 !important;
+  }
+
+  .campus-dropdown-item.active {
+    color: #B6FF33 !important;
+    background: rgba(182, 255, 51, 0.08) !important;
+  }
+
+  .student-user-badge {
+    background: transparent !important;
+    color: #F8FAFC !important;
+    border: 1.5px solid rgba(248, 250, 252, 0.42) !important;
+    box-shadow: none !important;
+    font-family: var(--nst-font-editorial, 'Plus Jakarta Sans', 'Inter', sans-serif) !important;
+    letter-spacing: 0.14em !important;
+    transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  .student-user-badge:hover {
+    background: #B6FF33 !important;
+    border-color: #B6FF33 !important;
+    color: #060D21 !important;
+    transform: none !important;
+  }
+
+  .student-bottom-nav {
+    background-color: rgba(6, 13, 33, 0.94) !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.16) !important;
+  }
+
+  .student-bottom-nav .nav-link-item {
+    color: #94A3B8 !important;
+  }
+
+  .student-bottom-nav .nav-link-item:hover,
+  .student-bottom-nav .nav-link-item-active {
+    color: #B6FF33 !important;
+  }
+
+  .student-theme-toggle-btn {
+    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    color: #F8FAFC !important;
+    background-color: rgba(11, 23, 54, 0.5) !important;
+    box-shadow: none !important;
+  }
+
+  .student-theme-toggle-btn:hover {
+    border-color: #38BDF8 !important;
+    color: #38BDF8 !important;
+    box-shadow: none !important;
+  }
+
+  .student-notification-btn {
+    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    color: #F8FAFC !important;
+    background-color: rgba(11, 23, 54, 0.5) !important;
+  }
+
+  .student-notification-btn:hover {
+    border-color: #B6FF33 !important;
+    color: #B6FF33 !important;
+    box-shadow: none !important;
+  }
+
+  .student-notification-popover {
+    background: #0B1736 !important;
+    border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.85) !important;
+    color: #F8FAFC !important;
+  }
+
+  .student-notification-popover-header,
+  .student-notification-popover-footer {
+    background: #060D21 !important;
+    border-color: rgba(148, 163, 184, 0.16) !important;
+  }
+
+  /* Warm Cream Editorial Light Theme Overrides */
   html.light .student-shell-wrapper {
-    background-color: #FFFFFF !important;
-    color: #050505 !important;
+    background-color: #F4F1EA !important;
+    color: #111827 !important;
   }
 
   html.light .student-app-header {
-    background-color: #FFFFFF !important;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.12) !important;
-    color: #050505 !important;
+    background-color: rgba(6, 13, 33, 0.92) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #F8FAFC !important;
   }
 
   html.light .student-app-header .brand-logo-text {
-    color: #050505 !important;
+    color: #F8FAFC !important;
   }
 
   html.light .student-app-header .nav-link-item {
-    color: #555566 !important;
+    color: rgba(248, 250, 252, 0.78) !important;
   }
 
-  html.light .student-app-header .nav-link-item:hover {
-    color: #0057FF !important;
-  }
-
+  html.light .student-app-header .nav-link-item:hover,
   html.light .student-app-header .nav-link-item-active {
-    color: #0057FF !important;
-  }
-
-  html.light .campus-dropdown-menu {
-    background: #FFFFFF !important;
-    border: 2px solid #000000 !important;
-    box-shadow: 4px 4px 0px #0057FF !important;
-  }
-
-  html.light .campus-dropdown-item {
-    color: #050505 !important;
-    border-bottom: 1px solid #ECECE8 !important;
-  }
-
-  html.light .campus-dropdown-item:hover {
-    background: #0057FF !important;
-    color: #FFFFFF !important;
-  }
-
-  html.light .campus-dropdown-item.active {
-    color: #0057FF !important;
-    background: rgba(0, 87, 255, 0.08) !important;
+    color: #B6FF33 !important;
   }
 
   html.light .student-user-badge {
-    box-shadow: 3px 3px 0px #000000 !important;
+    background: transparent !important;
+    color: #F8FAFC !important;
+    border: 1.5px solid rgba(248, 250, 252, 0.45) !important;
+    box-shadow: none !important;
+  }
+
+  html.light .student-user-badge:hover {
+    background: #B6FF33 !important;
+    border-color: #B6FF33 !important;
+    color: #060D21 !important;
   }
 
   html.light .student-bottom-nav {
-    background-color: #FFFFFF !important;
-    border-top: 1px solid rgba(0, 0, 0, 0.12) !important;
+    background-color: rgba(244, 241, 234, 0.96) !important;
+    border-top: 1px solid rgba(17, 24, 39, 0.14) !important;
   }
 
   html.light .student-bottom-nav .nav-link-item {
-    color: #555566 !important;
+    color: #4B5563 !important;
   }
 
-  html.light .student-bottom-nav .nav-link-item:hover {
-    color: #0057FF !important;
-  }
-
-  /* Scoped Light Theme Overrides for Student Header Actions */
-  html.light .student-notification-btn {
-    border-color: rgba(0, 0, 0, 0.25) !important;
-    color: #050505 !important;
-    background-color: transparent !important;
-  }
-
-  html.light .student-notification-btn:hover {
-    border-color: #000000 !important;
-    color: #0057FF !important;
-    box-shadow: 3px 3px 0px #000000 !important;
-  }
-
-  html.light .student-notification-btn[aria-expanded="true"] {
-    background-color: rgba(0, 87, 255, 0.1) !important;
-    border-color: #0057FF !important;
-    color: #0057FF !important;
-    box-shadow: 3px 3px 0px #0057FF !important;
+  html.light .student-bottom-nav .nav-link-item:hover,
+  html.light .student-bottom-nav .nav-link-item-active {
+    color: #0B1736 !important;
   }
 
   html.light .student-notification-dot {
-    border-color: #FFFFFF !important;
+    border-color: #060D21 !important;
   }
 
   html.light .student-notification-popover {
-    background: #FFFFFF !important;
-    border: 3px solid #000000 !important;
-    box-shadow: 6px 6px 0px #0057FF !important;
-    color: #050505 !important;
+    background: #F4F1EA !important;
+    border: 1px solid rgba(17, 24, 39, 0.2) !important;
+    box-shadow: 0 24px 60px -20px rgba(6, 13, 33, 0.28) !important;
+    color: #111827 !important;
   }
 
-  html.light .student-notification-popover-header {
-    background: #F5F5F2 !important;
-    border-bottom: 2px solid #000000 !important;
+  html.light .student-notification-popover-header,
+  html.light .student-notification-popover-footer {
+    background: #ECE7DC !important;
+    border-color: rgba(17, 24, 39, 0.14) !important;
   }
 
-  html.light .student-notification-popover-header .popover-title {
-    color: #050505 !important;
-  }
-
-  html.light .student-notification-empty-title {
-    color: #050505 !important;
+  html.light .student-notification-popover-header .popover-title,
+  html.light .student-notification-empty-title,
+  html.light .student-notification-item-title {
+    color: #111827 !important;
   }
 
   html.light .student-notification-item {
-    border-bottom-color: rgba(0, 0, 0, 0.1) !important;
-  }
-
-  html.light .student-notification-item-title {
-    color: #050505 !important;
-  }
-
-  html.light .student-notification-popover-footer {
-    background: #F5F5F2 !important;
-    border-top: 2px solid #000000 !important;
-  }
-
-  /* Light theme toggle button */
-  html.light .student-theme-toggle-btn {
-    border-color: rgba(0, 0, 0, 0.25) !important;
-    color: #050505 !important;
-    background-color: transparent !important;
-  }
-
-  html.light .student-theme-toggle-btn:hover {
-    border-color: #000000 !important;
-    color: #0057FF !important;
-    box-shadow: 3px 3px 0px #000000 !important;
+    border-bottom-color: rgba(17, 24, 39, 0.1) !important;
   }
 `;
 
@@ -243,15 +307,15 @@ export function StudentAppShell({ children }: { children: React.ReactNode }) {
                 isDeepRoute ? "hidden md:flex" : "flex"
               )}
             >
-              <div className="relative w-8 h-8 rounded-lg bg-gradient-to-br from-[#0066FF] to-[#0047FF] flex items-center justify-center border border-white/20 shadow-[0_0_12px_rgba(0,87,255,0.4)] shrink-0 text-white group-hover:scale-105 transition-transform">
-                <NstLogoMark size={18} color="#FFFFFF" className="shrink-0" />
+              <div className="w-8 h-8 shrink-0 transition-transform duration-200 group-hover:scale-105">
+                <NstPixelLogo className="w-8 h-8" />
               </div>
-              <div className="flex items-baseline gap-1.5 leading-none select-none">
-                <span className="font-['Syne',sans-serif] font-black text-lg tracking-tight text-[#0A0D14] dark:text-[#F5F5F2] brand-logo-text">
-                  NST
+              <div className="flex flex-col leading-none select-none">
+                <span className="font-pixel-display text-[24px] tracking-wider text-[#F8FAFC] leading-none brand-logo-text">
+                  NST EVENTS
                 </span>
-                <span className="font-['Syne',sans-serif] font-black text-lg tracking-tight text-[#0057FF]">
-                  EVENTS
+                <span className="font-editorial text-[8px] font-semibold uppercase tracking-[0.22em] text-[#38BDF8] mt-0.5">
+                  NST • PUNE
                 </span>
               </div>
             </Link>
