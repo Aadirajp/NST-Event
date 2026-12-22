@@ -241,3 +241,107 @@ export function CampusVoxelScene() {
     </div>
   );
 }
+
+export function EventPixelEmblem({ kind }: { kind: string }) {
+  switch (kind) {
+    case 'HACKATHON':
+      return (
+        <svg viewBox="0 0 24 24" className="w-12 h-12" shapeRendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="14" fill="#061431" />
+          <rect x="3" y="5" width="18" height="12" fill="#163675" />
+          <rect x="3" y="5" width="18" height="2" fill="#6ad5e7" />
+          <rect x="6" y="9" width="2" height="2" fill="#a8e27c" />
+          <rect x="8" y="11" width="2" height="2" fill="#a8e27c" />
+          <rect x="6" y="13" width="2" height="2" fill="#a8e27c" />
+          <rect x="12" y="13" width="5" height="2" fill="#f4f6d2" />
+          <rect x="8" y="18" width="8" height="2" fill="#a8e27c" />
+        </svg>
+      );
+    case 'AI':
+      return (
+        <svg viewBox="0 0 24 24" className="w-12 h-12" shapeRendering="crispEdges" aria-hidden="true">
+          <rect x="6" y="6" width="12" height="12" fill="#061431" />
+          <rect x="7" y="7" width="10" height="10" fill="#163675" />
+          <rect x="9" y="9" width="6" height="6" fill="#6ad5e7" />
+          <rect x="11" y="11" width="2" height="2" fill="#f4f6d2" />
+          <rect x="8" y="3" width="2" height="3" fill="#a8e27c" />
+          <rect x="14" y="3" width="2" height="3" fill="#a8e27c" />
+          <rect x="8" y="18" width="2" height="3" fill="#a8e27c" />
+          <rect x="14" y="18" width="2" height="3" fill="#a8e27c" />
+          <rect x="3" y="8" width="3" height="2" fill="#d9a520" />
+          <rect x="3" y="14" width="3" height="2" fill="#d9a520" />
+          <rect x="18" y="8" width="3" height="2" fill="#d9a520" />
+          <rect x="18" y="14" width="3" height="2" fill="#d9a520" />
+        </svg>
+      );
+    case 'SPRINT':
+      return (
+        <svg viewBox="0 0 24 24" className="w-12 h-12" shapeRendering="crispEdges" aria-hidden="true">
+          <rect x="12" y="2" width="4" height="4" fill="#d9a520" />
+          <rect x="10" y="6" width="4" height="4" fill="#f4f6d2" />
+          <rect x="8" y="10" width="8" height="2" fill="#d9a520" />
+          <rect x="10" y="12" width="4" height="4" fill="#a8e27c" />
+          <rect x="8" y="16" width="4" height="4" fill="#6ad5e7" />
+          <rect x="6" y="19" width="4" height="3" fill="#f4f6d2" />
+        </svg>
+      );
+    case 'ROBOTICS':
+      return (
+        <svg viewBox="0 0 24 24" className="w-12 h-12" shapeRendering="crispEdges" aria-hidden="true">
+          <rect x="11" y="2" width="2" height="4" fill="#d9a520" />
+          <rect x="10" y="1" width="4" height="2" fill="#a8e27c" />
+          <rect x="5" y="6" width="14" height="10" fill="#163675" />
+          <rect x="6" y="7" width="12" height="8" fill="#2b4c8a" />
+          <rect x="8" y="9" width="3" height="3" fill="#6ad5e7" />
+          <rect x="13" y="9" width="3" height="3" fill="#6ad5e7" />
+          <rect x="9" y="13" width="6" height="1" fill="#a8e27c" />
+          <rect x="7" y="16" width="10" height="5" fill="#061431" />
+          <rect x="9" y="17" width="6" height="3" fill="#a8e27c" />
+        </svg>
+      );
+    case 'CLOUD':
+      return (
+        <svg viewBox="0 0 24 24" className="w-12 h-12" shapeRendering="crispEdges" aria-hidden="true">
+          <rect x="7" y="6" width="8" height="4" fill="#6ad5e7" />
+          <rect x="4" y="10" width="16" height="6" fill="#f4f0e1" />
+          <rect x="4" y="14" width="16" height="2" fill="#a7b6d6" />
+          <rect x="6" y="18" width="2" height="3" fill="#a8e27c" />
+          <rect x="11" y="18" width="2" height="4" fill="#d9a520" />
+          <rect x="16" y="18" width="2" height="3" fill="#6ad5e7" />
+        </svg>
+      );
+    case 'DESIGN':
+      return (
+        <svg viewBox="0 0 24 24" className="w-12 h-12" shapeRendering="crispEdges" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" fill="#061431" />
+          <rect x="5" y="5" width="7" height="7" fill="#a8e27c" />
+          <rect x="12" y="5" width="7" height="7" fill="#6ad5e7" />
+          <rect x="5" y="12" width="7" height="7" fill="#d9a520" />
+          <rect x="12" y="12" width="7" height="7" fill="#f4f0e1" />
+        </svg>
+      );
+    case 'OPENSOURCE':
+      return (
+        <svg viewBox="0 0 24 24" className="w-12 h-12" shapeRendering="crispEdges" aria-hidden="true">
+          <rect x="11" y="3" width="2" height="4" fill="#a8e27c" />
+          <rect x="9" y="7" width="6" height="3" fill="#a8e27c" />
+          <rect x="5" y="10" width="14" height="4" fill="#f4f6d2" />
+          <rect x="7" y="14" width="10" height="3" fill="#d9a520" />
+          <rect x="6" y="17" width="4" height="4" fill="#d9a520" />
+          <rect x="14" y="17" width="4" height="4" fill="#d9a520" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 24 24" className="w-12 h-12" shapeRendering="crispEdges" aria-hidden="true">
+          <rect x="10" y="2" width="4" height="4" fill="#d9a520" />
+          <rect x="6" y="6" width="12" height="12" fill="#6ad5e7" />
+          <rect x="8" y="8" width="8" height="8" fill="#061431" />
+          <rect x="10" y="10" width="4" height="4" fill="#a8e27c" />
+          <rect x="2" y="10" width="4" height="4" fill="#f4f6d2" />
+          <rect x="18" y="10" width="4" height="4" fill="#f4f6d2" />
+          <rect x="10" y="18" width="4" height="4" fill="#d9a520" />
+        </svg>
+      );
+  }
+}
