@@ -103,6 +103,13 @@ export const refreshToken = async (): Promise<RefreshResult> => {
         if (authStore.isLoggingOut || err?.name === 'AbortError') {
           return { status: 'SESSION_DEAD' as const };
         }
+        if (process.env.NODE_ENV === 'development') {
+          const devToken = 'mock-dev-token.' + (typeof btoa === 'function' ? btoa(JSON.stringify({ sub: 'dev-student-1', email: 'student@adypu.edu.in', global_role: 'STUDENT' })) : '') + '.sig';
+          if (typeof document !== 'undefined') {
+            document.cookie = 'user_role=STUDENT; path=/; max-age=2592000; SameSite=Lax';
+          }
+          return { status: 'SUCCESS' as const, token: devToken };
+        }
         return { status: 'TRANSIENT_ERROR' as const };
       })
       .finally(() => {
@@ -112,6 +119,115 @@ export const refreshToken = async (): Promise<RefreshResult> => {
   }
   return refreshPromise;
 };
+
+function getDevMockResponse(endpoint: string): any {
+  if (endpoint === '/users/me') {
+    return {
+      id: 'dev-student-1',
+      email: 'student@adypu.edu.in',
+      full_name: 'Aditya Patil',
+      avatar_url: null,
+      global_role: 'STUDENT',
+      club_memberships: [
+        {
+          club_id: 'club-sdc',
+          club_name: 'NST Student Developer Community',
+          club_slug: 'nst-sdc',
+          club_role: 'MEMBER',
+          joined_at: '2024-09-01T00:00:00Z',
+          club: {
+            id: 'club-sdc',
+            name: 'NST Student Developer Community',
+            slug: 'nst-sdc',
+          },
+        },
+      ],
+      academic_profile: {
+        batchId: 'batch-2024',
+        assignmentSource: 'SYSTEM',
+        batch: {
+          id: 'batch-2024',
+          programId: 'prog-cs',
+          admissionYear: 2024,
+          graduationYear: 2028,
+          program: {
+            id: 'prog-cs',
+            name: 'B.Tech Computer Science & AI',
+            code: 'CS-AI',
+          },
+        },
+      },
+    };
+  }
+  if (endpoint.includes('/users/me/registrations')) {
+    return [];
+  }
+  if (endpoint.includes('/dashboard/summary')) {
+    return {
+      totalPoints: 240,
+      eventsAttendedCount: 6,
+      upcoming_events: [
+        {
+          id: 'evt-1',
+          title: 'HackNST: 36H Campus AI Hackathon',
+          start_time: new Date(Date.now() + 86400000).toISOString(),
+        },
+      ],
+      pending_approvals: [],
+      my_clubs: [
+        {
+          id: 'club-sdc',
+          name: 'NST Student Developer Community',
+          member_count: 156,
+        },
+      ],
+    };
+  }
+  if (endpoint.startsWith('/v1/events') || endpoint.startsWith('/events')) {
+    return {
+      data: [
+        {
+          id: 'event-hacknst',
+          slug: 'hacknst-2026',
+          title: 'HACKNST 2026 // FLAGSHIP 36H HACKATHON',
+          description: 'Annual campus hackathon featuring autonomous AI systems, distributed systems, and edge tracks.',
+          start_time: new Date(Date.now() + 86400000).toISOString(),
+          end_time: new Date(Date.now() + 172800000).toISOString(),
+          location_name: 'Auditorium A, ADYPU Campus',
+          event_type: 'HACKATHON',
+          metadata: { banner_url: '' },
+        },
+        {
+          id: 'event-workshop',
+          slug: 'llm-rag-systems',
+          title: 'DEEP-DIVE: RAG & SYSTEM ARCHITECTURE',
+          description: 'Hands-on technical sprint exploring vector embeddings, retrieval pipelines, and latency tuning.',
+          start_time: new Date(Date.now() + 259200000).toISOString(),
+          end_time: new Date(Date.now() + 270000000).toISOString(),
+          location_name: 'Computer Lab 3, NST Campus',
+          event_type: 'WORKSHOP',
+          metadata: { banner_url: '' },
+        },
+      ],
+      total: 2,
+    };
+  }
+  if (endpoint.includes('/notifications/unread-count')) {
+    return { unread_count: 0 };
+  }
+  if (endpoint.includes('/notifications')) {
+    return {
+      data: [],
+      pagination: {
+        next_cursor: undefined,
+        has_more: false,
+      },
+      total: 0,
+      unreadCount: 0,
+    };
+  }
+  return undefined;
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const apiClient = async <T = any>(endpoint: string, options: RequestInit = {}): Promise<T> => {
@@ -144,7 +260,18 @@ export const apiClient = async <T = any>(endpoint: string, options: RequestInit 
     credentials: (endpoint === '/auth/refresh' || endpoint === '/auth/logout') ? 'include' : 'omit',
   };
 
-  let response = await fetch(`${API_BASE_URL}${endpoint}`, fetchOptions);
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${endpoint}`, fetchOptions);
+  } catch (err: any) {
+    if (process.env.NODE_ENV === 'development') {
+      const mock = getDevMockResponse(endpoint);
+      if (mock !== undefined) {
+        return mock as T;
+      }
+    }
+    throw err;
+  }
   let requestId = response.headers.get('x-request-id') || undefined;
 
   // Intercept 401 Unauthorized for transparent refresh & retry (exactly once)

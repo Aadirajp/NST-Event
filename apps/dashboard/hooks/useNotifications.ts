@@ -51,7 +51,7 @@ export function useNotifications(options?: { filter_read?: boolean }) {
       return apiClient<NotificationsResponse>(url);
     },
     initialPageParam: undefined,
-    getNextPageParam: (lastPage) => lastPage.pagination.next_cursor,
+    getNextPageParam: (lastPage) => lastPage?.pagination?.next_cursor,
     enabled: isAuthenticated,
     staleTime: 5 * 60 * 1000,
   });

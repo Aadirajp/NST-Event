@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Syne, Inter, JetBrains_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Syne, Inter, JetBrains_Mono, Jersey_10, Silkscreen } from "next/font/google";
 import "./globals.css";
 import { QueryProvider } from "../providers/QueryProvider";
 import { AppThemeProvider } from "../providers/ThemeProvider";
@@ -26,6 +26,18 @@ const inter = Inter({
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+});
+
+const jersey10 = Jersey_10({
+  variable: "--font-jersey",
+  weight: "400",
+  subsets: ["latin"],
+});
+
+const silkscreen = Silkscreen({
+  variable: "--font-silkscreen",
+  weight: ["400", "700"],
   subsets: ["latin"],
 });
 
@@ -178,7 +190,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased scroll-smooth`}
+      className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} ${inter.variable} ${jetbrainsMono.variable} ${jersey10.variable} ${silkscreen.variable} h-full antialiased scroll-smooth`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
