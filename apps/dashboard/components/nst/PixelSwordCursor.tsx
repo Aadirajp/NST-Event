@@ -43,20 +43,20 @@ export function PixelSwordCursor() {
   const stateRef = useRef({ visible: false, hover: false, native: false });
 
   useEffect(() => {
-    const finePointer = window.matchMedia('(pointer: fine)');
+    const fineHover = window.matchMedia('(pointer: fine) and (hover: hover)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const sync = () => {
-      const shouldEnable = finePointer.matches && !reducedMotion.matches;
+      const shouldEnable = fineHover.matches && !reducedMotion.matches;
       setEnabled(shouldEnable);
       document.documentElement.classList.toggle('nst-sword-cursor-active', shouldEnable);
     };
 
     sync();
-    finePointer.addEventListener('change', sync);
+    fineHover.addEventListener('change', sync);
     reducedMotion.addEventListener('change', sync);
     return () => {
-      finePointer.removeEventListener('change', sync);
+      fineHover.removeEventListener('change', sync);
       reducedMotion.removeEventListener('change', sync);
       document.documentElement.classList.remove('nst-sword-cursor-active');
     };
