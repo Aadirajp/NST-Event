@@ -7,6 +7,7 @@ import dayjs from 'dayjs';
 import isBetween from 'dayjs/plugin/isBetween';
 import { useEvents } from '../../../../../hooks/useEvents';
 import { EVENT_TYPES as SHARED_EVENT_TYPES } from '@nst/shared';
+import { resolveEventImage } from '../../../../../components/nst/data';
 
 dayjs.extend(isBetween);
 
@@ -705,6 +706,8 @@ export default function DiscoverPage() {
                   : 'Event';
                 const locationLabel = event.locationName || 'Campus';
                 const bannerUrl = (event.metadata as Record<string, unknown> | null | undefined)?.banner_url as string | undefined;
+                const fallbackVisual = resolveEventImage(event.eventType);
+                const isTeam = (event.registrationType || '').toUpperCase() === 'TEAM';
 
                 return (
                   <Link
@@ -713,6 +716,32 @@ export default function DiscoverPage() {
                     className="d-poster-card"
                     style={{ textDecoration: 'none' }}
                   >
+                    {/* Image with crisp corner TEAM/SOLO badge */}
+                    <div className="d-poster-img-frame" style={{ position: 'relative' }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={bannerUrl || fallbackVisual.src}
+                        alt={event.title}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <span
+                        className="font-pixel-hud"
+                        style={{
+                          position: 'absolute',
+                          top: 10,
+                          right: 10,
+                          padding: '4px 8px',
+                          fontSize: 9,
+                          background: isTeam ? '#B6FF33' : 'rgba(6, 13, 33, 0.92)',
+                          color: isTeam ? '#060D21' : '#38BDF8',
+                          border: isTeam ? 'none' : '1px solid rgba(56, 189, 248, 0.5)',
+                        }}
+                      >
+                        {isTeam ? 'TEAM' : 'SOLO'}
+                      </span>
+                    </div>
+
                     {/* Card Header */}
                     <div className="d-poster-card-header">
                       <span className="d-date-badge">{dateBadge}</span>
@@ -722,23 +751,9 @@ export default function DiscoverPage() {
                     {/* Title */}
                     <div className="d-poster-title">{event.title}</div>
 
-                    {/* Image or Placeholder */}
-                    {bannerUrl ? (
-                      <div className="d-poster-img-frame">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={bannerUrl} alt={event.title} loading="lazy" decoding="async" />
-                      </div>
-                    ) : (
-                      <div className="d-poster-img-placeholder">
-                        <span className="d-poster-img-placeholder-text">
-                          {event.eventType?.slice(0, 4) || 'NST'}
-                        </span>
-                      </div>
-                    )}
-
                     {/* Description */}
                     <p className="d-poster-desc">
-                      {event.description || (event.metadata as Record<string, unknown> | null | undefined)?.description as string | undefined || 'Join this premium campus event and secure your pass. Register now to participate.'}
+                      {event.description || (event.metadata as Record<string, unknown> | null | undefined)?.description as string | undefined || 'Join this campus event and secure your pass. Register now to participate.'}
                     </p>
 
                     {/* Footer */}

@@ -1,105 +1,70 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { QRCodeSVG } from 'qrcode.react';
+import dayjs from 'dayjs';
 import {
   ArrowRight,
   Calendar,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  Clock,
-  Copy,
-  ExternalLink,
-  Lock,
+  ChevronLeft,
+  ChevronRight,
   MapPin,
-  Menu,
-  Radar,
-  ScanLine,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Trophy,
+  Pause,
+  Play,
+  Plus,
   Users,
   X,
 } from 'lucide-react';
 import {
-  CampusSkylineSilhouette,
-  CampusVoxelScene,
-  EventPixelEmblem,
-  NstPixelLogo,
+  FourPointPixelStar,
+  NstEventsHeroWordmark,
   PixelCloud,
-  PixelStepDivider,
+  PixelNightMoon,
+  PixelVoxelDivider,
 } from './PixelArt';
 import {
-  CAMPUS_CLUBS,
-  CAMPUS_EVENTS,
-  CLUB_LEADERBOARD,
-  PLATFORM_FAQS,
-  STUDENT_LEADERBOARD,
-  type CampusEventItem,
-  type EventTrackCategory,
+  HeroBlossomPetals,
+  HeroFloatingCloudElements,
+  HeroPixelBirds,
+  HeroSkySparkles,
+  HeroSunRimGlow,
+} from './HeroAtmosphere';
+import { DayScheduleBanner, SpecialEventBanner } from './DayPixelBanners';
+import { PixelPassChest } from './PixelPassChest';
+import { FestNavbar } from './FestNavbar';
+import { FestFooter } from './FestFooter';
+import { CountUpStat, ScrollReveal, Starfield } from './FestMotion';
+import {
+  DAY_SCHEDULE_CARDS,
+  FEST_CONFIG,
+  FEST_FAQS,
+  PRO_SHOW_NIGHTS,
+  SHOWCASE_FEST_EVENTS,
+  resolveEventImage,
+  type FestEventCardData,
 } from './data';
 
-const STARS = [
-  { x: 6, y: 12, s: 2, d: '3.2s', dl: '0s' },
-  { x: 14, y: 24, s: 3, d: '4.1s', dl: '0.7s' },
-  { x: 22, y: 9, s: 2, d: '2.8s', dl: '1.1s' },
-  { x: 31, y: 18, s: 2, d: '3.9s', dl: '0.3s' },
-  { x: 42, y: 7, s: 3, d: '4.4s', dl: '1.6s' },
-  { x: 48, y: 29, s: 2, d: '3.1s', dl: '0.9s' },
-  { x: 56, y: 14, s: 2, d: '3.6s', dl: '2.1s' },
-  { x: 65, y: 22, s: 3, d: '4.8s', dl: '0.4s' },
-  { x: 74, y: 11, s: 2, d: '3.0s', dl: '1.3s' },
-  { x: 82, y: 26, s: 2, d: '3.8s', dl: '0.2s' },
-  { x: 91, y: 15, s: 3, d: '4.2s', dl: '1.8s' },
-  { x: 9, y: 38, s: 2, d: '3.4s', dl: '2.0s' },
-  { x: 19, y: 44, s: 2, d: '4.6s', dl: '0.6s' },
-  { x: 28, y: 34, s: 2, d: '3.3s', dl: '1.5s' },
-  { x: 59, y: 39, s: 2, d: '4.0s', dl: '0.8s' },
-  { x: 77, y: 35, s: 2, d: '3.5s', dl: '1.2s' },
-  { x: 88, y: 42, s: 2, d: '4.3s', dl: '0.1s' },
-  { x: 37, y: 42, s: 2, d: '3.7s', dl: '2.4s' },
-];
-
-const CATEGORIES: { id: EventTrackCategory; label: string }[] = [
-  { id: 'ALL', label: 'All' },
-  { id: 'HACKATHON', label: 'Hackathons' },
-  { id: 'WORKSHOP', label: 'Workshops' },
-  { id: 'SPRINT', label: 'Sprints' },
-  { id: 'ROBOTICS', label: 'Robotics' },
-  { id: 'CLOUD', label: 'Cloud' },
-  { id: 'DESIGN', label: 'Design' },
-  { id: 'OPENSOURCE', label: 'Open Source' },
-  { id: 'FEST', label: 'Fest' },
-];
-
-const NAV_ITEMS = [
-  { id: 'about', label: 'Ecosystem' },
-  { id: 'events', label: 'Events' },
-  { id: 'clubs', label: 'Clubs' },
-  { id: 'attendance', label: 'Attendance' },
-  { id: 'leaderboard', label: 'Leaderboard' },
-  { id: 'faq', label: 'FAQ' },
-];
-
-const QR_VENUES = [
-  { id: 'auditorium-a', label: 'Auditorium A', coords: '18.6229, 73.9114', radius: '120m', xp: 450 },
-  { id: 'ai-lab-3', label: 'AI Lab 3', coords: '18.6234, 73.9120', radius: '60m', xp: 180 },
-  { id: 'maker-court', label: 'Maker Court', coords: '18.6221, 73.9108', radius: '100m', xp: 300 },
-];
-
-const STORAGE_KEY = 'nst_events_reserved_v1';
-
+/**
+ * Exact snake_case shape returned by GET /v1/events/public
+ * (verified against apps/api/src/modules/events/events.service.ts listPublicEvents).
+ */
 export interface LivePublicEventInput {
   id: string;
-  slug?: string;
+  slug?: string | null;
   title: string;
   description?: string | null;
-  start_time?: string;
+  banner_url?: string | null;
+  start_time?: string | null;
+  end_time?: string | null;
   location_name?: string | null;
-  event_type?: string;
+  event_type?: string | null;
+  registration_type?: 'INDIVIDUAL' | 'TEAM' | string | null;
+  registration_status?: string | null;
+  primary_club?: {
+    id: string;
+    name: string;
+    banner_url?: string | null;
+  } | null;
 }
 
 export function LandingExperience({
@@ -107,1399 +72,1354 @@ export function LandingExperience({
 }: {
   liveEvents?: LivePublicEventInput[];
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeNav, setActiveNav] = useState<string>('about');
-  const [activeCategory, setActiveCategory] = useState<EventTrackCategory>('ALL');
-  const [activeClub, setActiveClub] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedEvent, setSelectedEvent] = useState<CampusEventItem | null>(null);
-  const [registeredIds, setRegisteredIds] = useState<Record<string, boolean>>({});
-  const [leaderboardTab, setLeaderboardTab] = useState<'students' | 'clubs'>('students');
+  const [scrolled, setScrolled] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [qrStep, setQrStep] = useState(1);
-  const [secondsLeft, setSecondsLeft] = useState(30);
-  const [activeVenueIdx, setActiveVenueIdx] = useState(0);
-  const [copiedPayload, setCopiedPayload] = useState(false);
-  const [scanVerified, setScanVerified] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<FestEventCardData | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [scrollY, setScrollY] = useState(0);
+  const [bannerPlaying, setBannerPlaying] = useState(true);
 
-  const showToast = (msg: string) => {
-    setToast(msg);
-  };
+  // Refs for zero-rerender GPU lerped parallax, cursor trail & scroll updates
+  const heroSectionRef = useRef<HTMLElement>(null);
+  const heroBgRef = useRef<HTMLDivElement>(null);
+  const heroSkyRef = useRef<HTMLDivElement>(null);
+  const heroForegroundRef = useRef<HTMLDivElement>(null);
+  const heroContentRef = useRef<HTMLDivElement>(null);
+  const cursorHaloRef = useRef<HTMLDivElement>(null);
+  const cursorSparkleRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const recapImgRef = useRef<HTMLImageElement>(null);
+  const recapSectionRef = useRef<HTMLElement>(null);
+
+  // Horizontal scroll track ref & pointer drag state
+  const eventsTrackRef = useRef<HTMLDivElement>(null);
+  const dragStateRef = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+
+  const showToast = (msg: string) => setToast(msg);
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2800);
+    const t = setTimeout(() => setToast(null), 3200);
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Restore saved reservations from localStorage
+  // GPU-accelerated scroll, smooth-lerped mouse-move parallax & cursor-reactive halo/sparkle trail
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) setRegisteredIds(JSON.parse(saved));
-    } catch {
-      // Ignore storage errors
-    }
-  }, []);
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Scroll state + subtle parallax
-  useEffect(() => {
-    const onScroll = () => setScrollY(window.scrollY || 0);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    let rafId: number | null = null;
+    let lastScrolled = false;
+    let targetX = 0;
+    let targetY = 0;
+    let curX = 0;
+    let curY = 0;
+    let scrollActive = true;
 
-  // Active nav section tracking
-  useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
-      (el): el is HTMLElement => Boolean(el)
-    );
-    if (sections.length === 0) return;
+    // Cursor halo & trailing pixel sparkles state (hero-local coordinates)
+    let pointerInsideHero = false;
+    let cursorX = 0;
+    let cursorY = 0;
+    let haloX = 0;
+    let haloY = 0;
+    let haloOpacity = 0;
+    const SPARKLE_LAGS = [0.22, 0.16, 0.12, 0.085, 0.06];
+    const sparklePos = SPARKLE_LAGS.map(() => ({ x: 0, y: 0 }));
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveNav(visible[0].target.id);
+    const applyTransforms = () => {
+      const y = window.scrollY || 0;
+      const vh = window.innerHeight || 800;
+      const heroRect = heroSectionRef.current?.getBoundingClientRect();
+      const heroBottom = heroRect ? heroRect.bottom : Math.max(vh - y, 0);
+      const nextScrolled = heroBottom <= 92;
+      if (nextScrolled !== lastScrolled) {
+        lastScrolled = nextScrolled;
+        setScrolled(nextScrolled);
+      }
+
+      if (prefersReduced) return;
+
+      // Smooth lerp toward target cursor coordinates
+      const dx = targetX - curX;
+      const dy = targetY - curY;
+      curX += dx * 0.08;
+      curY += dy * 0.08;
+
+      // 1. Sky clouds, sparkles & pixel birds (-10px X, -6px Y)
+      if (heroSkyRef.current) {
+        heroSkyRef.current.style.transform = `translate3d(${curX * -10}px, ${curY * -6 + Math.min(y * 0.06, 42)}px, 0)`;
+      }
+      // 2. Floating castle island & sun halo plane (-18px X, -10px Y, scale 1.07 prevents edge gaps)
+      if (heroBgRef.current) {
+        const bgY = Math.min(y * 0.12, 86);
+        heroBgRef.current.style.transform = `translate3d(${curX * -18}px, ${bgY + curY * -10}px, 0) scale(1.07)`;
+      }
+      // 3. Foreground blossom petals & depth glow (+22px X, +12px Y — no raster duplicate ghosting)
+      if (heroForegroundRef.current) {
+        const fgScrollY = Math.min(y * 0.24, 150);
+        heroForegroundRef.current.style.transform = `translate3d(${curX * 22}px, ${curY * 12 - fgScrollY}px, 0)`;
+      }
+      // 4. Right-side NST EVENTS stack (+8px X, +5px Y + scroll-linked upward fade)
+      if (heroContentRef.current) {
+        const scrollRatio = Math.min(Math.max(y / (vh * 0.72), 0), 1);
+        const scrollLift = Math.min(y * 0.2, 110);
+        heroContentRef.current.style.transform = `translate3d(${curX * 8}px, ${curY * 5 - scrollLift}px, 0)`;
+        heroContentRef.current.style.opacity = `${Math.max(0, 1 - scrollRatio * 0.95)}`;
+      }
+      // 5. Cursor-reactive radial light halo & staggered pixel sparkle trail
+      const targetHaloOpacity = pointerInsideHero ? 1 : 0;
+      const dHaloO = targetHaloOpacity - haloOpacity;
+      haloOpacity += dHaloO * 0.12;
+      const dHaloX = cursorX - haloX;
+      const dHaloY = cursorY - haloY;
+      haloX += dHaloX * 0.14;
+      haloY += dHaloY * 0.14;
+
+      if (cursorHaloRef.current) {
+        cursorHaloRef.current.style.transform = `translate3d(${haloX - 120}px, ${haloY - 120}px, 0)`;
+        cursorHaloRef.current.style.opacity = `${(haloOpacity * 0.55).toFixed(3)}`;
+      }
+
+      let trailMoving = Math.abs(dHaloX) > 0.3 || Math.abs(dHaloY) > 0.3 || Math.abs(dHaloO) > 0.005;
+      for (let i = 0; i < SPARKLE_LAGS.length; i += 1) {
+        const pt = sparklePos[i];
+        const sx = cursorX - pt.x;
+        const sy = cursorY - pt.y;
+        pt.x += sx * SPARKLE_LAGS[i];
+        pt.y += sy * SPARKLE_LAGS[i];
+        const el = cursorSparkleRefs.current[i];
+        if (el) {
+          const speed = Math.min(Math.hypot(sx, sy) / 28, 1);
+          const scale = 0.55 + (1 - i * 0.12) * 0.55 * (0.4 + speed * 0.6);
+          const alpha = haloOpacity * (0.85 - i * 0.14) * (0.35 + speed * 0.65);
+          el.style.transform = `translate3d(${pt.x - 6}px, ${pt.y - 6}px, 0) scale(${scale.toFixed(3)})`;
+          el.style.opacity = `${alpha.toFixed(3)}`;
         }
-      },
-      { rootMargin: '-30% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
-    );
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
-  }, []);
+        if (Math.abs(sx) > 0.4 || Math.abs(sy) > 0.4) trailMoving = true;
+      }
 
-  // Escape key & scroll lock for modal / mobile drawer
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setSelectedEvent(null);
-        setMenuOpen(false);
+      // 6. Headliner concert banner vertical parallax
+      if (recapImgRef.current && recapSectionRef.current) {
+        const rect = recapSectionRef.current.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < vh) {
+          const progress = (vh - rect.top) / (vh + rect.height);
+          const offset = (progress - 0.5) * 56;
+          recapImgRef.current.style.transform = `translate3d(0, ${offset}px, 0) scale(1.12)`;
+        }
+      }
+
+      if (Math.abs(dx) > 0.002 || Math.abs(dy) > 0.002 || trailMoving || scrollActive) {
+        scrollActive = false;
+        rafId = window.requestAnimationFrame(applyTransforms);
+      } else {
+        rafId = null;
       }
     };
+
+    const kick = () => {
+      scrollActive = true;
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(applyTransforms);
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (prefersReduced || e.pointerType !== 'mouse') return;
+      const w = window.innerWidth || 1440;
+      const h = window.innerHeight || 900;
+      targetX = (e.clientX / w - 0.5) * 2;
+      targetY = (e.clientY / h - 0.5) * 2;
+
+      const heroEl = heroSectionRef.current;
+      if (heroEl) {
+        const rect = heroEl.getBoundingClientRect();
+        const inside =
+          e.clientX >= rect.left &&
+          e.clientX <= rect.right &&
+          e.clientY >= rect.top &&
+          e.clientY <= rect.bottom;
+        if (inside) {
+          const lx = e.clientX - rect.left;
+          const ly = e.clientY - rect.top;
+          if (!pointerInsideHero) {
+            haloX = lx;
+            haloY = ly;
+            sparklePos.forEach((pt) => {
+              pt.x = lx;
+              pt.y = ly;
+            });
+          }
+          cursorX = lx;
+          cursorY = ly;
+        }
+        pointerInsideHero = inside;
+      }
+      kick();
+    };
+
+    const onDocumentLeave = () => {
+      pointerInsideHero = false;
+      kick();
+    };
+
+    kick();
+    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('mouseleave', onDocumentLeave);
+    return () => {
+      window.removeEventListener('scroll', kick);
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('mouseleave', onDocumentLeave);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // Magnetic pull (±4px toward cursor + -3px hover lift) on Hero primary & secondary CTAs
+  const handleMagneticMove = (e: React.PointerEvent<HTMLAnchorElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    const tx = Math.max(-4, Math.min(4, nx * 4));
+    const ty = Math.max(-4, Math.min(4, ny * 4)) - 3;
+    el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
+  };
+
+  const handleMagneticLeave = (e: React.PointerEvent<HTMLAnchorElement>) => {
+    e.currentTarget.style.transform = '';
+  };
+
+  // Horizontal events track edge detection
+  const syncTrackButtons = () => {
+    const el = eventsTrackRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    syncTrackButtons();
+    window.addEventListener('resize', syncTrackButtons);
+    return () => window.removeEventListener('resize', syncTrackButtons);
+  }, [liveEvents.length]);
+
+  const scrollEventsBy = (dir: -1 | 1) => {
+    const el = eventsTrackRef.current;
+    if (!el) return;
+    const step = Math.max(el.clientWidth * 0.72, 320);
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
+
+  const onTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const el = eventsTrackRef.current;
+    if (!el) return;
+    dragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      scrollLeft: el.scrollLeft,
+      moved: false,
+    };
+  };
+
+  const onTrackPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const state = dragStateRef.current;
+    const el = eventsTrackRef.current;
+    if (!state.active || !el) return;
+    const dx = e.clientX - state.startX;
+    if (Math.abs(dx) > 5) state.moved = true;
+    el.scrollLeft = state.scrollLeft - dx;
+  };
+
+  const onTrackPointerUp = () => {
+    dragStateRef.current.active = false;
+  };
+
+  // Modal Escape key + body scroll lock
+  useEffect(() => {
+    if (!selectedEvent) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedEvent(null);
+    };
     window.addEventListener('keydown', onKey);
-    if (selectedEvent) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
+      document.body.style.overflow = prevOverflow;
     };
   }, [selectedEvent]);
 
-  // Live 30s TOTP ticker
-  useEffect(() => {
-    const tick = () => {
-      const epochSec = Math.floor(Date.now() / 1000);
-      setQrStep(Math.floor(epochSec / 30));
-      setSecondsLeft(30 - (epochSec % 30));
-    };
-    tick();
-    const interval = setInterval(tick, 1000);
-    return () => clearInterval(interval);
-  }, []);
+  const hasLiveEvents = liveEvents.length > 0;
 
-  const mergedEvents: CampusEventItem[] = useMemo(() => {
-    if (liveEvents.length >= 3) {
-      return liveEvents.map((ev, idx) => {
-        const fallback = CAMPUS_EVENTS[idx % CAMPUS_EVENTS.length];
-        const typeUpper = (ev.event_type || fallback.category).toUpperCase();
-        const validCat = (
-          ['HACKATHON', 'WORKSHOP', 'SPRINT', 'ROBOTICS', 'CLOUD', 'DESIGN', 'OPENSOURCE', 'FEST'].includes(typeUpper)
-            ? typeUpper
-            : fallback.category
-        ) as CampusEventItem['category'];
-        return {
-          ...fallback,
-          id: ev.id,
-          slug: ev.slug || fallback.slug,
-          title: ev.title,
-          description: ev.description || fallback.description,
-          venue: ev.location_name || fallback.venue,
-          category: validCat,
-        };
-      });
-    }
-    return CAMPUS_EVENTS;
-  }, [liveEvents]);
+  const eventCards: FestEventCardData[] = useMemo(() => {
+    if (!hasLiveEvents) return SHOWCASE_FEST_EVENTS;
 
-  const categoryCounts = useMemo(() => {
-    const map: Record<string, number> = { ALL: mergedEvents.length };
-    for (const ev of mergedEvents) {
-      map[ev.category] = (map[ev.category] || 0) + 1;
-    }
-    return map;
-  }, [mergedEvents]);
+    return liveEvents.slice(0, 8).map((ev) => {
+      const visual = resolveEventImage(ev.event_type);
+      const isTeam = (ev.registration_type || '').toUpperCase() === 'TEAM';
+      const formattedDate = ev.start_time ? dayjs(ev.start_time).format('DD MMM • HH:mm') : undefined;
+      const statusLabel = ev.registration_status
+        ? ev.registration_status.replace(/_/g, ' ')
+        : 'PUBLISHED';
 
-  const filteredEvents = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return mergedEvents.filter((ev) => {
-      if (activeCategory !== 'ALL' && ev.category !== activeCategory) return false;
-      if (activeClub && ev.club.toLowerCase() !== activeClub.toLowerCase()) return false;
-      if (q) {
-        const hay = `${ev.title} ${ev.club} ${ev.venue} ${ev.tagline} ${ev.category}`.toLowerCase();
-        return hay.includes(q);
-      }
-      return true;
+      return {
+        id: ev.id,
+        slug: ev.slug || undefined,
+        title: ev.title,
+        categoryLabel: (ev.event_type || 'OTHER').toUpperCase(),
+        format: isTeam ? 'TEAM' : 'SOLO',
+        description:
+          ev.description ||
+          'Verified campus event at Newton School of Technology, Pune. Open for institutional registration.',
+        imageSrc: ev.banner_url || visual.src,
+        imageAlt: ev.banner_url ? ev.title : visual.alt,
+        footerLabel: formattedDate || statusLabel,
+        accentHex: visual.accent,
+        venue: ev.location_name || 'ADYPU Campus, Pune',
+        dateLabel: formattedDate,
+        clubName: ev.primary_club?.name,
+        registrationStatus: statusLabel,
+        isLiveBackendEvent: true,
+      };
     });
-  }, [mergedEvents, activeCategory, activeClub, searchQuery]);
-
-  const toggleReservation = (ev: CampusEventItem) => {
-    setRegisteredIds((prev) => {
-      const next = { ...prev };
-      if (next[ev.id]) {
-        delete next[ev.id];
-        showToast(`Cancelled reservation for ${ev.title}`);
-      } else {
-        next[ev.id] = true;
-        showToast(`Spot reserved for ${ev.title} (+${ev.xpReward} XP)`);
-      }
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  };
-
-  const handleClubFilter = (clubName: string) => {
-    setActiveClub(clubName);
-    setActiveCategory('ALL');
-    setSearchQuery('');
-    const el = document.getElementById('events');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-    showToast(`Filtered events by ${clubName}`);
-  };
-
-  const activeVenue = QR_VENUES[activeVenueIdx];
-  const qrPayload = `NST-TOTP://verify?venue=${activeVenue.id}&window=${qrStep}&geofence=${activeVenue.coords.replace(/\s+/g, '')}`;
-
-  const handleCopyPayload = async () => {
-    try {
-      await navigator.clipboard.writeText(qrPayload);
-      setCopiedPayload(true);
-      showToast('Copied live TOTP verification payload');
-      setTimeout(() => setCopiedPayload(false), 1800);
-    } catch {
-      showToast('Clipboard unavailable — copy manually');
-    }
-  };
-
-  const handleSimulateScan = () => {
-    setScanVerified(true);
-    showToast(`Verified inside ${activeVenue.label} (+${activeVenue.xp} XP)`);
-    setTimeout(() => setScanVerified(false), 3200);
-  };
-
-  const scrolled = scrollY > 36;
-  const moonParallax = Math.min(scrollY * 0.14, 70);
-  const cloudParallax = Math.min(scrollY * 0.08, 42);
+  }, [hasLiveEvents, liveEvents]);
 
   return (
-    <div className="nst-pixel-theme min-h-screen w-full overflow-x-clip flex flex-col">
-      {/* Skip to content link for keyboard navigation */}
+    <div className="nst-pixel-theme min-h-screen w-full overflow-x-clip flex flex-col bg-[#040A1E]">
+      {/* Accessible Skip Link */}
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:bg-[#a8e27c] focus:text-[#0b1f4b] focus:border-2 focus:border-[#061431] focus:font-pixel-hud focus:text-xs"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-[#B6FF33] focus:px-4 focus:py-2 focus:font-editorial focus:text-xs focus:font-bold focus:text-[#060D21]"
       >
         Skip to content
       </a>
 
-      {/* ================================================================
-          STICKY PIXEL-EDITORIAL HEADER
-          ================================================================ */}
-      <header
-        className={`fixed top-0 inset-x-0 z-50 transition-all duration-200 ${
-          scrolled
-            ? 'bg-[#061431]/95 backdrop-blur-md border-b-2 border-[#2b4c8a]'
-            : 'bg-transparent border-b border-white/10'
-        }`}
-      >
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-3 shrink-0 group">
-            <NstPixelLogo className="w-8 h-8 transition-transform duration-150 group-hover:scale-105" />
-            <div className="flex flex-col leading-none">
-              <span className="font-pixel-display text-[26px] tracking-wide text-[#f4f0e1] leading-none">
-                NST EVENTS
-              </span>
-              <span className="font-pixel-hud text-[9px] text-[#6ad5e7] tracking-[0.14em] mt-0.5">
-                CAMPUS · PUNE
-              </span>
-            </div>
-          </Link>
+      {/* 2. Navbar (Two-State Scroll Morph at scrollY > 80) */}
+      <FestNavbar scrolled={scrolled} onNotice={showToast} />
 
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-7 font-pixel-hud text-[11px]">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                className={`nst-underline-draw nst-nav-link py-1.5 ${
-                  activeNav === item.id && scrolled ? 'nst-nav-active' : ''
-                }`}
+      <main id="main" className="flex-1">
+        {/* ================================================================
+            3. HERO SECTION (100vh FULL-BLEED VOXEL NST-KIT ARTWORK — /hero-bg.png?v=3)
+            ================================================================ */}
+        <section
+          ref={heroSectionRef}
+          className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden pt-[84px]"
+          style={{
+            background: 'linear-gradient(180deg, #1F4EA3 0%, #3A8EE6 55%, #89CCF7 100%)',
+          }}
+        >
+          {/* Full-bleed clean voxel daytime landscape (-18px parallax, scale 1.07 prevents edge gaps) */}
+          <div
+            ref={heroBgRef}
+            className="pointer-events-none absolute inset-0 will-change-transform"
+            style={{
+              transform: 'translate3d(0, 0, 0) scale(1.07)',
+              backgroundImage: "url('/hero-bg.png?v=3')",
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat',
+            }}
+            aria-hidden="true"
+          >
+            {/* Gentle 8s breathing sun halo aligned behind the castle sun disc */}
+            <HeroSunRimGlow />
+          </div>
+
+          {/* Sky / stars / layered drifting clouds / pixel birds (-10px parallax) */}
+          <div
+            ref={heroSkyRef}
+            className="pointer-events-none absolute inset-0 will-change-transform"
+            aria-hidden="true"
+          >
+            <HeroSkySparkles />
+            <HeroFloatingCloudElements />
+            <HeroPixelBirds />
+          </div>
+
+          {/* Foreground blossom petals & warm sunlit edge depth (+22px parallax, zero duplicate-raster ghosting) */}
+          <div
+            ref={heroForegroundRef}
+            className="pointer-events-none absolute inset-0 will-change-transform"
+            aria-hidden="true"
+          >
+            <div
+              className="absolute -left-[8%] bottom-[-6%] h-[46%] w-[36%] rounded-full opacity-25"
+              style={{
+                mixBlendMode: 'screen',
+                background:
+                  'radial-gradient(circle at 42% 65%, rgba(255, 209, 232, 0.52) 0%, rgba(182, 255, 51, 0.14) 48%, transparent 75%)',
+              }}
+            />
+            <HeroBlossomPetals />
+          </div>
+
+          {/* Cursor-reactive soft light halo + staggered pixel sparkle trail (GPU transform/opacity only) */}
+          <div className="pointer-events-none absolute inset-0 z-[6] overflow-hidden" aria-hidden="true">
+            <div
+              ref={cursorHaloRef}
+              className="hero-cursor-halo absolute left-0 top-0 h-[240px] w-[240px] rounded-full will-change-transform"
+              style={{
+                opacity: 0,
+                mixBlendMode: 'screen',
+                background:
+                  'radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(182, 255, 51, 0.2) 32%, rgba(56, 189, 248, 0.14) 58%, transparent 76%)',
+              }}
+            />
+            {[
+              { size: 13, fill: '#FFFFFF' },
+              { size: 11, fill: '#B6FF33' },
+              { size: 10, fill: '#FEF08A' },
+              { size: 9, fill: '#38BDF8' },
+              { size: 8, fill: '#FFD1E8' },
+            ].map((sp, idx) => (
+              <span
+                key={idx}
+                ref={(el) => {
+                  cursorSparkleRefs.current[idx] = el;
+                }}
+                className="hero-cursor-sparkle absolute left-0 top-0 block will-change-transform"
+                style={{
+                  width: `${sp.size}px`,
+                  height: `${sp.size}px`,
+                  opacity: 0,
+                  filter: `drop-shadow(0 0 6px ${sp.fill})`,
+                }}
               >
-                {item.label}
-              </a>
+                <FourPointPixelStar className="h-full w-full" fill={sp.fill} />
+              </span>
             ))}
-          </nav>
+          </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <Link
-              href="/student/home"
-              className="hidden sm:inline-flex nst-btn-secondary px-4 py-2 text-[10px]"
+          {/* Right-Side Hero Content Stack (leaves castle, sun & boy+cat unobstructed) */}
+          <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-1 items-center px-5 py-16 sm:px-8 lg:px-12">
+            <div
+              ref={heroContentRef}
+              className="mx-auto flex w-full max-w-[540px] flex-col items-center text-center will-change-transform lg:ml-auto lg:mr-0 lg:w-[48%] lg:max-w-[580px]"
             >
-              Student Hub
-            </Link>
-            <Link
-              href="/login"
-              className="nst-btn-primary px-4 py-2 text-[10px] sm:text-[11px]"
-            >
-              Sign In
-            </Link>
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label="Toggle navigation menu"
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav-drawer"
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 border-2 border-[#2b4c8a] bg-[#0b1f4b]/85 text-[#f4f0e1] cursor-pointer"
-            >
-              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+              {/* Eyebrow — NO pill box */}
+              <p className="hero-reveal-eyebrow font-editorial mb-4 text-[10px] font-bold uppercase tracking-[0.22em] text-white drop-shadow-[0_2px_6px_rgba(4,15,40,0.55)] sm:text-[11px]">
+                {FEST_CONFIG.eyebrow}
+              </p>
+
+              {/* Bold 3D Blocky/Retro-Pixel NST EVENTS Wordmark (cream-to-lime-green) */}
+              <h1 className="hero-reveal-wordmark w-full max-w-[520px] sm:max-w-[600px]">
+                <NstEventsHeroWordmark text={FEST_CONFIG.name} />
+              </h1>
+
+              {/* Tagline */}
+              <p className="hero-reveal-meta font-editorial mt-2 text-xs font-bold uppercase tracking-[0.25em] text-white drop-shadow-[0_2px_8px_rgba(4,15,40,0.55)] sm:text-[13px]">
+                {FEST_CONFIG.heroTagline}
+              </p>
+
+              {/* Thin Horizontal Divider with Centered 4-Point White Pixel Diamond/Star */}
+              <div
+                className="hero-reveal-meta my-5 flex w-48 items-center justify-center gap-3 sm:w-60"
+                aria-hidden="true"
+              >
+                <span className="h-px flex-1 bg-white/45" />
+                <FourPointPixelStar
+                  className="h-3.5 w-3.5 shrink-0 drop-shadow-[0_0_8px_rgba(255,255,255,0.9)]"
+                  fill="#FFFFFF"
+                />
+                <span className="h-px flex-1 bg-white/45" />
+              </div>
+
+              {/* Title + Location / Date */}
+              <div className="hero-reveal-meta font-editorial flex flex-col items-center gap-1.5 drop-shadow-[0_2px_8px_rgba(4,15,40,0.55)]">
+                <span className="text-base font-extrabold uppercase tracking-[0.22em] text-white sm:text-lg">
+                  {FEST_CONFIG.edition}
+                </span>
+                <span className="text-sm font-medium tracking-[0.04em] text-white/90 sm:text-base">
+                  {FEST_CONFIG.heroDateLocation}
+                </span>
+              </div>
+
+              {/* Dual CTA Row (Shining Lime REGISTER + Dark-Glass EXPLORE EVENTS + Magnetic Pull) */}
+              <div className="hero-reveal-ctas mt-8 flex w-full max-w-md flex-col items-stretch justify-center gap-3.5 sm:max-w-none sm:flex-row sm:items-center sm:gap-4">
+                <Link
+                  href="/login"
+                  onPointerMove={handleMagneticMove}
+                  onPointerLeave={handleMagneticLeave}
+                  className="nst-btn-primary px-8 py-3.5 text-sm font-extrabold tracking-widest"
+                >
+                  REGISTER
+                </Link>
+                <a
+                  href="#events"
+                  onPointerMove={handleMagneticMove}
+                  onPointerLeave={handleMagneticLeave}
+                  className="nst-btn-explore-day group px-8 py-3.5 text-sm font-extrabold tracking-widest"
+                >
+                  EXPLORE EVENTS
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[6px]" />
+                </a>
+              </div>
+
+              {/* Bottom Cue with thin underline */}
+              <Link
+                href="/student/events"
+                className="hero-reveal-cue font-editorial group mt-6 inline-flex items-center gap-2 border-b border-white/50 pb-1 text-[11px] font-bold uppercase tracking-[0.22em] text-white drop-shadow-[0_2px_8px_rgba(4,15,40,0.55)] transition-colors hover:border-[#B6FF33] hover:text-[#B6FF33]"
+              >
+                <span>{FEST_CONFIG.heroScheduleCue}</span>
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[5px]" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Clean 2-tone stepped transition from Hero ocean to Warm Cream */}
+        <PixelVoxelDivider from="#2D6EB4" to="#F7F5EE" />
+
+        {/* ================================================================
+            1. LIGHT EDITORIAL ABOUT & STATS SECTION (Warm Cream #F7F5EE)
+            ================================================================ */}
+        <section
+          id="campus"
+          className="nst-cream-section relative bg-[#F7F5EE] text-[#0B1221] nst-dots-paper py-20 sm:py-28 scroll-mt-[84px]"
+          style={{ backgroundColor: '#F7F5EE', color: '#0B1221' }}
+        >
+          <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
+            <ScrollReveal>
+              <h2 className="font-editorial max-w-4xl text-4xl font-extrabold leading-[1.06] tracking-[-0.035em] text-[#0B1221] sm:text-5xl lg:text-[64px]">
+                NST Events runs{' '}
+                <span className="font-pixel-display text-[1.14em] font-normal tracking-[0.02em] text-[#0B1221] underline decoration-[#B6FF33] decoration-[6px] underline-offset-[6px]">
+                  all year
+                </span>{' '}
+                in 2026.
+              </h2>
+            </ScrollReveal>
+
+            <div className="mt-12 grid grid-cols-1 items-center gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-14">
+              {/* Left Column: Framed CAMPUS GUIDE badge + pixel avatar + concise 3-line intro */}
+              <ScrollReveal className="lg:col-span-5" delayMs={80}>
+                <div className="inline-flex w-full max-w-md items-center gap-4 border border-slate-300/80 bg-[#EFECE3] p-4 sm:p-5">
+                  <div className="h-16 w-16 shrink-0 overflow-hidden border border-slate-300/80 bg-[#F7F5EE] sm:h-[72px] sm:w-[72px]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={FEST_CONFIG.guide.avatarSrc}
+                      alt="Pixel art Campus Guide character avatar"
+                      className="h-full w-full object-cover [image-rendering:pixelated]"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="font-pixel-hud inline-block bg-[#0B1221] px-2 py-0.5 text-[9px] text-[#B6FF33]">
+                      {FEST_CONFIG.guide.badge}
+                    </span>
+                    <p className="font-editorial mt-2 text-sm font-bold text-[#0B1221] sm:text-[15px]">
+                      {FEST_CONFIG.guide.quote}
+                    </p>
+                  </div>
+                </div>
+
+                <p className="font-editorial mt-7 max-w-lg text-base leading-[1.7] text-[#1E293B] sm:text-[17px]">
+                  {FEST_CONFIG.guide.intro}
+                </p>
+
+                <div className="mt-8 flex flex-wrap items-center gap-6">
+                  <Link
+                    href="/student/campus/discover"
+                    className="font-editorial group inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#0B1221] transition-colors hover:text-[#0284C7]"
+                  >
+                    BROWSE EVENTS
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+                  <Link
+                    href="/student/campus/clubs"
+                    className="font-editorial group inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#334155] transition-colors hover:text-[#0B1221]"
+                  >
+                    CAMPUS CLUBS
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+                </div>
+              </ScrollReveal>
+
+              {/* Right Column: Framed Campus Showcase Photo + Caption Strip */}
+              <ScrollReveal className="lg:col-span-7" delayMs={160}>
+                <div className="overflow-hidden border border-slate-300/80 bg-[#EFECE3] shadow-[0_24px_56px_-28px_rgba(4,10,30,0.22)]">
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#F7F5EE]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/campus-adypu-isometric.jpg"
+                      alt="Isometric pixel-art illustration of the ADYPU Pune campus courtyard"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div
+                    className="flex items-center justify-between border-t border-slate-300/80 bg-[#F7F5EE] px-5 py-3.5"
+                    style={{ backgroundColor: '#F7F5EE' }}
+                  >
+                    <span className="font-editorial text-[11px] font-bold uppercase tracking-[0.2em] text-[#0B1221]">
+                      OUR PUNE CAMPUS
+                    </span>
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#334155]">
+                      {FEST_CONFIG.city.toUpperCase()}
+                    </span>
+                  </div>
+                </div>
+              </ScrollReveal>
+            </div>
+
+            {/* Bottom 5-Column Stats Bar with Thin Light Borders */}
+            <ScrollReveal className="mt-16 border-t border-slate-300/80 pt-10 lg:mt-20" delayMs={200}>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-slate-300/80">
+                {FEST_CONFIG.stats.map((stat, idx) => (
+                  <div
+                    key={stat.label}
+                    className={`flex flex-col py-4 lg:py-1 ${
+                      idx === 0 ? 'lg:pr-6' : idx === FEST_CONFIG.stats.length - 1 ? 'lg:pl-6' : 'lg:px-6'
+                    }`}
+                  >
+                    <CountUpStat
+                      target={stat.value}
+                      suffix={stat.suffix}
+                      className="font-editorial text-4xl font-extrabold leading-none tracking-[-0.03em] text-[#0B1221] sm:text-5xl"
+                    />
+                    <span className="font-editorial mt-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#334155]">
+                      {stat.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </ScrollReveal>
+          </div>
+        </section>
+
+        {/* Clean 2-tone transition: Warm Cream -> Deep Navy */}
+        <div className="relative bg-[#040A1E]">
+          <PixelVoxelDivider from="#F7F5EE" to="#040A1E" flip />
+          <div
+            className="pointer-events-none absolute right-[8%] top-[24px] z-0 h-20 w-20 sm:h-24 sm:w-24"
+            aria-hidden="true"
+          >
+            <div className="fest-pixel-moon h-full w-full rounded-full opacity-90">
+              <PixelNightMoon className="h-full w-full" />
+            </div>
           </div>
         </div>
 
-        {/* Mobile Drawer */}
-        {menuOpen && (
-          <div
-            id="mobile-nav-drawer"
-            className="lg:hidden bg-[#061431] border-b-2 border-[#2b4c8a] px-6 py-5 flex flex-col gap-4 font-pixel-hud text-xs text-[#f4f0e1]"
-          >
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={() => setMenuOpen(false)}
-                className={activeNav === item.id ? 'text-[#a8e27c]' : 'hover:text-[#a8e27c]'}
-              >
-                {item.label}
-              </a>
-            ))}
-            <div className="h-px bg-[#2b4c8a] my-1" />
-            <Link href="/student/home" onClick={() => setMenuOpen(false)} className="text-[#6ad5e7]">
-              → Open Student Hub
-            </Link>
-            <Link href="/projects" onClick={() => setMenuOpen(false)} className="text-[#f4f0e1]/80">
-              → Student Projects
-            </Link>
-            <Link href="/students" onClick={() => setMenuOpen(false)} className="text-[#f4f0e1]/80">
-              → Student Directory
-            </Link>
-          </div>
-        )}
-      </header>
-
-      <main id="main">
         {/* ================================================================
-            HERO — MIDNIGHT SKY, MOON, STARS, PIXEL CLOUDS & CAMPUS SKYLINE
+            2. DEEP NAVY EVENTS HORIZONTAL SCROLL TRACK (#040A1E)
             ================================================================ */}
-        <section className="nst-hero-sky relative min-h-[100svh] pt-28 pb-36 sm:pb-48 flex flex-col justify-center overflow-hidden">
-          <div className="nst-dots-dark absolute inset-0 pointer-events-none opacity-60" aria-hidden="true" />
+        <section
+          id="events"
+          className="nst-navy-section relative overflow-hidden bg-[#040A1E] py-20 text-white sm:py-28 scroll-mt-[84px]"
+          style={{ backgroundColor: '#040A1E', color: '#FFFFFF' }}
+        >
+          <Starfield density="full" className="opacity-70" />
 
-          {/* Twinkling Stars */}
-          <div className="absolute inset-x-0 top-0 h-[62%] pointer-events-none" aria-hidden="true">
-            {STARS.map((star, i) => (
-              <span
-                key={i}
-                className="absolute bg-[#f4f6d2] animate-nst-twinkle"
-                style={
-                  {
-                    left: `${star.x}%`,
-                    top: `${star.y}%`,
-                    width: `${star.s}px`,
-                    height: `${star.s}px`,
-                    '--dur': star.d,
-                    '--delay': star.dl,
-                  } as React.CSSProperties
-                }
-              />
-            ))}
-          </div>
-
-          {/* Glowing Pixel Moon with subtle parallax */}
-          <div
-            className="absolute top-[13%] left-[10%] sm:left-[17%] lg:left-[23%] w-24 h-24 sm:w-36 sm:h-36 lg:w-44 lg:h-44 nst-moon pointer-events-none opacity-95 will-change-transform"
-            style={{ transform: `translate3d(0, ${moonParallax}px, 0)` }}
-            aria-hidden="true"
-          >
-            <div className="w-3 h-3 sm:w-4 sm:h-4 bg-[#d9e0b0]/60 absolute top-[26%] left-[28%]" />
-            <div className="w-2 h-2 sm:w-3 sm:h-3 bg-[#d9e0b0]/50 absolute top-[54%] left-[58%]" />
-            <div className="w-4 h-4 sm:w-5 sm:h-5 bg-[#d9e0b0]/40 absolute top-[62%] left-[30%]" />
-          </div>
-
-          {/* Drifting Pixel Clouds with parallax */}
-          <div
-            className="absolute top-[17%] right-[5%] sm:right-[9%] w-28 sm:w-44 opacity-85 pointer-events-none will-change-transform"
-            style={{ transform: `translate3d(-${cloudParallax}px, 0, 0)` }}
-            aria-hidden="true"
-          >
-            <div className="animate-nst-drift" style={{ '--dur': '22s' } as React.CSSProperties}>
-              <PixelCloud className="w-full h-auto" />
+          {/* Subtle drifting night clouds */}
+          <div className="pointer-events-none absolute left-[6%] top-12 w-32 opacity-20" aria-hidden="true">
+            <div className="animate-nst-drift" style={{ '--dur': '38s' } as React.CSSProperties}>
+              <PixelCloud className="h-auto w-full" fill="#1E3563" shade="#071333" highlight="#38BDF8" />
             </div>
           </div>
-          <div
-            className="absolute top-[42%] left-[3%] sm:left-[6%] w-24 sm:w-36 opacity-65 pointer-events-none will-change-transform"
-            style={{ transform: `translate3d(${cloudParallax * 0.7}px, 0, 0)` }}
-            aria-hidden="true"
-          >
-            <div className="animate-nst-drift" style={{ '--dur': '28s', '--delay': '-8s' } as React.CSSProperties}>
-              <PixelCloud className="w-full h-auto" fill="#e5eef2" shade="#9ec2d3" />
-            </div>
-          </div>
-          <div
-            className="absolute top-[52%] right-[13%] w-20 sm:w-32 opacity-50 animate-nst-drift pointer-events-none hidden md:block"
-            style={{ '--dur': '25s', '--delay': '-4s' } as React.CSSProperties}
-            aria-hidden="true"
-          >
-            <PixelCloud className="w-full h-auto" fill="#dcebf0" shade="#8eb8cc" />
-          </div>
-
-          {/* Main Hero Content */}
-          <div className="relative z-10 max-w-[1160px] mx-auto px-4 sm:px-6 text-center">
-            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 bg-[#061431]/70 border-2 border-[#6ad5e7]/55 text-[#f4f6d2] font-pixel-hud text-[10px] sm:text-[11px] mb-6 backdrop-blur-sm">
-              <span className="w-2 h-2 bg-[#a8e27c] animate-nst-pulse" />
-              Newton School of Technology · ADYPU Pune
-            </div>
-
-            <h1 className="relative inline-block font-pixel-display text-[clamp(74px,15vw,172px)] leading-[0.82] text-[#f4f0e1] drop-shadow-[0_6px_0_#061431] select-none px-3">
-              NST EVENTS
-            </h1>
-
-            <p className="mt-6 max-w-2xl mx-auto text-base sm:text-lg lg:text-xl text-[#f4f0e1]/95 leading-relaxed font-medium drop-shadow-[0_2px_4px_rgba(6,20,49,0.55)]">
-              The unified campus event platform for every club, hackathon, workshop,
-              coding sprint, and cryptographically verified QR check-in at NST.
-            </p>
-
-            {/* Primary Actions */}
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
-              <Link
-                href="/student/campus/discover"
-                className="group nst-btn-primary px-7 py-3.5 text-xs sm:text-[13px]"
-              >
-                Go to Events
-                <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1" />
-              </Link>
-              <Link
-                href="/student/home"
-                className="nst-btn-secondary px-7 py-3.5 text-xs sm:text-[13px]"
-              >
-                Enter Student Hub
-              </Link>
-            </div>
-
-            {/* Unclipped Chamfered HUD Metrics Strip */}
-            <div className="mt-12 inline-block pixel-drop-sm">
-              <div className="p-[2px] bg-[#2b4c8a] pixel-cut-sm">
-                <div className="inline-grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-6 px-5 sm:px-8 py-4 bg-[#061431]/92 backdrop-blur-md pixel-cut-sm">
-                  {[
-                    { value: '3,000+', label: 'Active Students' },
-                    { value: '12+', label: 'Campus Clubs' },
-                    { value: '30s', label: 'TOTP QR Rotation' },
-                    { value: Object.keys(registeredIds).length > 0 ? `${Object.keys(registeredIds).length} SAVED` : 'LIVE', label: 'Your Seats' },
-                  ].map((stat) => (
-                    <div key={stat.label} className="text-center px-2">
-                      <div className="font-pixel-display text-3xl sm:text-4xl text-[#a8e27c] leading-none">
-                        {stat.value}
-                      </div>
-                      <div className="font-pixel-hud text-[9px] text-[#a7b6d6] mt-1">
-                        {stat.label}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+          <div className="pointer-events-none absolute right-[10%] top-28 w-28 opacity-15" aria-hidden="true">
+            <div className="animate-nst-drift" style={{ '--dur': '46s', '--delay': '-12s' } as React.CSSProperties}>
+              <PixelCloud className="h-auto w-full" fill="#172C54" shade="#040A1E" highlight="#38BDF8" />
             </div>
           </div>
 
-          {/* Stepped NST Campus Skyline Silhouette */}
-          <div className="absolute bottom-0 inset-x-0 h-32 sm:h-44 lg:h-52 pointer-events-none z-0">
-            <CampusSkylineSilhouette />
-          </div>
-        </section>
-
-        {/* Transition: Deep Night Skyline -> Warm Parchment */}
-        <PixelStepDivider from="#0b1f4b" to="#f4f0e1" />
-
-        {/* ================================================================
-            SECTION 2 — WARM PARCHMENT: ABOUT THE ECOSYSTEM
-            ================================================================ */}
-        <section id="about" className="relative bg-[#f4f0e1] text-[#0b1f4b] nst-dots-paper py-20 sm:py-28 scroll-mt-16">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-              {/* Editorial Copy */}
-              <div className="lg:col-span-6">
-                <div className="inline-flex items-center gap-2 font-pixel-hud text-[10px] text-[#1c61a1] mb-4">
-                  <span className="w-2 h-2 bg-[#1c61a1]" />
-                  Multi-Club Campus Platform
-                </div>
-                <h2 className="font-pixel-display text-5xl sm:text-6xl lg:text-7xl leading-[0.9] text-[#0b1f4b]">
-                  Every club, one <span className="text-[#1c61a1]">trustworthy</span> pulse.
-                </h2>
-                <p className="mt-6 text-base sm:text-lg text-[#4a5d80] leading-relaxed">
-                  Most college campuses run events across scattered group chats,
-                  spreadsheets, and static QR posters that invite proxy attendance.
-                  NST-Events replaces all of it with a single ecosystem built for{' '}
-                  <strong className="text-[#0b1f4b] font-semibold">Newton School of Technology, Pune</strong>.
-                </p>
-                <p className="mt-4 text-base text-[#4a5d80] leading-relaxed">
-                  Discover events across every technical and creative club, form
-                  teams with automatic waitlisting, check in with rotating TOTP QR
-                  codes + geofencing, and climb the live campus leaderboard.
-                </p>
-
-                {/* Feature Cards with true chamfered 2px borders */}
-                <div className="mt-8 grid grid-cols-2 gap-3.5">
-                  {[
-                    { icon: ShieldCheck, title: 'Zero Proxy QR', desc: 'HMAC TOTP + geofence' },
-                    { icon: Users, title: 'Multi-Club Roles', desc: 'Two-tier RBAC + RLS' },
-                    { icon: Calendar, title: 'Smart Waitlists', desc: 'Solo & team squads' },
-                    { icon: Trophy, title: 'Live XP Board', desc: 'Students & club ranks' },
-                  ].map(({ icon: Icon, title, desc }) => (
-                    <div key={title} className="p-[2px] bg-[#cbbf9f] pixel-cut-sm">
-                      <div className="bg-[#ebe5d0] p-4 pixel-cut-sm h-full">
-                        <Icon className="w-5 h-5 text-[#1c61a1] mb-2" />
-                        <div className="font-pixel-hud text-[10px] text-[#0b1f4b]">{title}</div>
-                        <div className="text-xs text-[#4a5d80] mt-1">{desc}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Chamfered Pixel-Art Campus Scene Card with unclipped hard shadow */}
-              <div className="lg:col-span-6">
-                <div className="pixel-drop-md">
-                  <div className="p-[3px] bg-[#061431] pixel-cut-diag-lg">
-                    <div className="bg-[#112a60] pixel-cut-diag-lg overflow-hidden">
-                      <CampusVoxelScene />
-                      <div className="px-5 py-4 bg-[#0b1f4b] border-t-2 border-[#2b4c8a] flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex items-center gap-2 font-pixel-hud text-[10px] text-[#f4f0e1]">
-                          <MapPin className="w-3.5 h-3.5 text-[#a8e27c]" />
-                          ADYPU Campus · Lohegaon, Pune
-                        </div>
-                        <span className="font-pixel-hud text-[10px] text-[#6ad5e7]">
-                          18.6229° N, 73.9114° E
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 px-1 font-pixel-hud text-[10px] text-[#4a5d80]">
-                  <span>Single Campus · V1 Ecosystem</span>
-                  <Link href="/students" className="nst-link-cyan hover:underline flex items-center gap-1">
-                    Browse Student Directory <ArrowRight className="w-3 h-3" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <PixelStepDivider from="#f4f0e1" to="#0b1f4b" flip />
-
-        {/* ================================================================
-            SECTION 3 — DEEP NIGHT: LIVE CAMPUS EVENTS & TRACKS
-            ================================================================ */}
-        <section id="events" className="relative bg-[#0b1f4b] text-[#f4f0e1] nst-dots-dark py-20 sm:py-28 scroll-mt-16">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+          <div className="relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
+            <ScrollReveal className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <div className="font-pixel-hud text-[10px] text-[#6ad5e7] mb-3">
-                  Campus Calendar · All Clubs
-                </div>
-                <h2 className="font-pixel-display text-5xl sm:text-6xl lg:text-7xl leading-[0.9] text-[#f4f0e1]">
+                <h2 className="font-editorial text-4xl font-extrabold tracking-[-0.035em] text-white sm:text-5xl">
                   Events
                 </h2>
-                <p className="mt-3 text-[#a7b6d6] max-w-xl text-sm sm:text-base">
-                  Browse upcoming hackathons, hands-on workshops, coding sprints,
-                  and hardware showcases hosted across NST clubs year-round.
-                </p>
+                {!hasLiveEvents && (
+                  <p className="font-mono mt-2 text-[10px] uppercase tracking-[0.18em] text-[#94A3B8]">
+                    CAMPUS HIGHLIGHTS PREVIEW
+                  </p>
+                )}
               </div>
-              <Link
-                href="/student/campus/discover"
-                className="group nst-link-mint inline-flex items-center gap-2 font-pixel-hud text-[11px] transition-colors shrink-0"
-              >
-                Open Full Discovery
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
 
-            {/* Search + Active Club Filter Row */}
-            <div className="flex flex-col sm:flex-row gap-3 mb-5">
-              <label className="relative flex-1 max-w-md">
-                <Search className="w-4 h-4 text-[#6ad5e7] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search events, clubs, or venues..."
-                  aria-label="Search campus events"
-                  className="w-full pl-10 pr-4 py-2.5 bg-[#061431] border-2 border-[#2b4c8a] focus:border-[#a8e27c] focus:outline-none text-sm text-[#f4f0e1] placeholder:text-[#a7b6d6]/70"
-                />
-              </label>
-
-              {activeClub && (
-                <button
-                  type="button"
-                  onClick={() => setActiveClub(null)}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#163675] border-2 border-[#6ad5e7] font-pixel-hud text-[10px] text-[#f4f0e1] hover:border-[#a8e27c] cursor-pointer w-fit"
-                >
-                  Club: {activeClub}
-                  <X className="w-3.5 h-3.5 text-[#a8e27c]" />
-                </button>
-              )}
-            </div>
-
-            {/* Horizontal scrollable track filters with counts */}
-            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-8">
-              {CATEGORIES.map((cat) => {
-                const active = activeCategory === cat.id;
-                const count = categoryCounts[cat.id] || 0;
-                return (
+              <div className="flex items-center gap-4">
+                <div className="hidden items-center gap-2 sm:flex">
                   <button
-                    key={cat.id}
                     type="button"
-                    aria-pressed={active}
-                    onClick={() => setActiveCategory(cat.id)}
-                    className={`shrink-0 px-3.5 py-2 font-pixel-hud text-[10px] border-2 transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-                      active
-                        ? 'bg-[#a8e27c] text-[#0b1f4b] border-[#061431] shadow-[3px_3px_0_0_#061431]'
-                        : 'bg-[#112a60] text-[#a7b6d6] border-[#2b4c8a] hover:border-[#6ad5e7] hover:text-[#f4f0e1]'
-                    }`}
+                    onClick={() => scrollEventsBy(-1)}
+                    disabled={!canScrollLeft}
+                    aria-label="Scroll events left"
+                    className="flex h-9 w-9 cursor-pointer items-center justify-center border border-white/18 bg-[#0B1633] text-white transition-colors hover:border-[#38BDF8] hover:text-[#38BDF8] disabled:cursor-not-allowed disabled:opacity-35"
                   >
-                    <span>{cat.label}</span>
-                    <span className={active ? 'text-[#0b1f4b]/70' : 'text-[#6ad5e7]'}>
-                      {count}
-                    </span>
+                    <ChevronLeft className="h-4 w-4" />
                   </button>
-                );
-              })}
-            </div>
-
-            {/* True Chamfered Event Cards with unclipped pixel drop shadows */}
-            {filteredEvents.length === 0 ? (
-              <div className="pixel-drop-sm">
-                <div className="p-[2px] bg-[#2b4c8a] pixel-cut-diag">
-                  <div className="bg-[#112a60] p-10 text-center pixel-cut-diag">
-                    <div className="font-pixel-display text-4xl text-[#f4f0e1] mb-2">
-                      No Matching Events
-                    </div>
-                    <p className="text-sm text-[#a7b6d6] mb-5">
-                      Try clearing your search or switching back to all campus tracks.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveCategory('ALL');
-                        setActiveClub(null);
-                        setSearchQuery('');
-                      }}
-                      className="px-5 py-2.5 bg-[#a8e27c] text-[#0b1f4b] border-2 border-[#061431] font-pixel-hud text-[10px] pixel-shadow cursor-pointer"
-                    >
-                      Reset Filters
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => scrollEventsBy(1)}
+                    disabled={!canScrollRight}
+                    aria-label="Scroll events right"
+                    className="flex h-9 w-9 cursor-pointer items-center justify-center border border-white/18 bg-[#0B1633] text-white transition-colors hover:border-[#B6FF33] hover:text-[#B6FF33] disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
                 </div>
+
+                <Link
+                  href="/student/campus/discover"
+                  className="font-editorial group inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#B6FF33] transition-colors hover:text-white"
+                >
+                  ALL EVENTS
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                </Link>
               </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {filteredEvents.map((ev, idx) => {
-                  const pct = Math.min(100, Math.round((ev.seatsTaken / ev.seatsTotal) * 100));
-                  const isRegistered = !!registeredIds[ev.id];
-                  return (
-                    <div key={ev.id} className="pixel-drop-md h-full">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedEvent(ev)}
-                        className="group text-left w-full h-full p-[2px] bg-[#2b4c8a] hover:bg-[#6ad5e7] pixel-cut-diag cursor-pointer transition-colors block"
-                      >
-                        <div className="w-full h-full bg-[#112a60] group-hover:bg-[#163675] p-5 flex flex-col pixel-cut-diag transition-colors">
-                          {/* Top Row */}
-                          <div className="flex items-center justify-between gap-2 mb-4">
-                            <span className="font-pixel-hud text-[9px] px-2 py-1 bg-[#061431] text-[#6ad5e7]">
-                              {ev.format}
-                            </span>
+            </ScrollReveal>
+
+            {/* Horizontally Scrollable Compact Card Row (3–4 cards side-by-side on desktop) */}
+            <ScrollReveal>
+              <div
+                ref={eventsTrackRef}
+                onScroll={syncTrackButtons}
+                onPointerDown={onTrackPointerDown}
+                onPointerMove={onTrackPointerMove}
+                onPointerUp={onTrackPointerUp}
+                onPointerLeave={onTrackPointerUp}
+                className="nst-events-track no-scrollbar flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4 pr-6 cursor-grab active:cursor-grabbing"
+              >
+                {eventCards.map((ev) => {
+                  const svgBanner = !ev.isLiveBackendEvent ? (
+                    <SpecialEventBanner id={ev.id} />
+                  ) : null;
+                  const liveHref = ev.isLiveBackendEvent
+                    ? ev.slug
+                      ? `/event/${ev.slug}`
+                      : `/student/events/${ev.id}`
+                    : null;
+
+                  const cardInner = (
+                    <>
+                      {/* Top Artwork Thumbnail (aspect-[16/10]) with Top-Right Dark Badge */}
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#040A1E]">
+                        {ev.imageSrc ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={ev.imageSrc}
+                            alt={ev.imageAlt}
+                            draggable={false}
+                            className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                          />
+                        ) : svgBanner ? (
+                          <div className="h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105">
+                            {svgBanner}
+                          </div>
+                        ) : null}
+                        <span
+                          className={`font-pixel-hud absolute right-3 top-3 inline-flex items-center gap-1.5 border bg-[#040A1E]/90 px-2.5 py-1 text-[9px] backdrop-blur-sm ${
+                            ev.format === 'TEAM'
+                              ? 'border-[#B6FF33]/50 text-[#B6FF33]'
+                              : 'border-[#38BDF8]/50 text-[#38BDF8]'
+                          }`}
+                        >
+                          <span
+                            className="h-1.5 w-1.5"
+                            style={{ backgroundColor: ev.format === 'TEAM' ? '#B6FF33' : '#38BDF8' }}
+                            aria-hidden="true"
+                          />
+                          {ev.format}
+                        </span>
+                      </div>
+
+                      {/* Card Body */}
+                      <div className="flex flex-1 flex-col p-5">
+                        <span
+                          className="font-editorial text-[10px] font-bold uppercase tracking-[0.2em]"
+                          style={{ color: ev.accentHex }}
+                        >
+                          {ev.categoryLabel}
+                        </span>
+
+                        <h3 className="font-editorial mt-2 text-lg font-bold leading-snug tracking-[-0.015em] text-white transition-colors group-hover:text-[#B6FF33]">
+                          {ev.title}
+                        </h3>
+
+                        <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-[#CBD5E1]">
+                          {ev.description}
+                        </p>
+
+                        {/* Bottom Footer Row: Prize Pool in Lime Green + Square Outlined Arrow Button */}
+                        <div className="mt-auto pt-5">
+                          <div className="flex items-center justify-between gap-3 border-t border-white/15 pt-3.5">
                             <span
-                              className={`font-pixel-hud text-[9px] px-2 py-1 ${
-                                isRegistered
-                                  ? 'bg-[#a8e27c] text-[#0b1f4b]'
-                                  : ev.status === 'LIVE NOW'
-                                    ? 'bg-[#a8e27c] text-[#0b1f4b]'
-                                    : ev.status === 'FILLING FAST'
-                                      ? 'bg-[#d9a520] text-[#0b1f4b]'
-                                      : ev.status === 'WAITLIST'
-                                        ? 'bg-[#ff7b6b] text-[#0b1f4b]'
-                                        : 'bg-[#1c61a1] text-[#f4f0e1]'
+                              className={`font-editorial text-[11px] font-extrabold uppercase tracking-[0.1em] ${
+                                ev.isLiveBackendEvent ? 'text-white' : 'text-[#B6FF33]'
                               }`}
                             >
-                              {isRegistered ? 'RESERVED' : ev.status}
+                              {ev.footerLabel}
+                            </span>
+                            <span
+                              className="flex h-9 w-9 shrink-0 items-center justify-center border border-white/28 text-white transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-[#B6FF33] group-hover:bg-[#B6FF33] group-hover:text-[#040A1E]"
+                              aria-hidden="true"
+                            >
+                              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                             </span>
                           </div>
-
-                          {/* Floating Pixel Emblem */}
-                          <div
-                            className="mb-4 animate-nst-bob w-fit"
-                            style={{ '--dur': `${5 + (idx % 3) * 0.8}s`, '--delay': `-${idx * 0.6}s` } as React.CSSProperties}
-                          >
-                            <EventPixelEmblem kind={ev.category} />
-                          </div>
-
-                          <h3 className="font-pixel-display text-[34px] leading-[0.92] text-[#f4f0e1] group-hover:text-[#a8e27c] transition-colors">
-                            {ev.title}
-                          </h3>
-                          <div className="font-pixel-hud text-[9px] text-[#6ad5e7] mt-2">
-                            {ev.club} · {ev.dateLabel}
-                          </div>
-                          <p className="mt-3 text-sm text-[#f4f0e1]/85 leading-snug">
-                            {ev.tagline}
-                          </p>
-
-                          {/* Seat Bar */}
-                          <div className="mt-auto pt-5">
-                            <div className="flex items-center justify-between font-pixel-hud text-[9px] text-[#a7b6d6] mb-1.5">
-                              <span>Seats {ev.seatsTaken + (isRegistered ? 1 : 0)}/{ev.seatsTotal}</span>
-                              <span>{pct}%</span>
-                            </div>
-                            <div className="w-full h-2 bg-[#061431] overflow-hidden">
-                              <div
-                                className="h-full transition-all duration-300"
-                                style={{
-                                  width: `${pct}%`,
-                                  backgroundColor: pct >= 95 ? '#ff7b6b' : pct >= 80 ? '#d9a520' : '#a8e27c',
-                                }}
-                              />
-                            </div>
-                            <div className="mt-4 pt-3 border-t border-[#2b4c8a]/70 flex items-center justify-between">
-                              <div className="flex items-baseline gap-1.5">
-                                <span className="font-pixel-display text-2xl text-[#a8e27c] leading-none">
-                                  +{ev.xpReward}
-                                </span>
-                                <span className="font-pixel-hud text-[9px] text-[#a7b6d6]">XP</span>
-                              </div>
-                              <span className="inline-flex items-center justify-center w-8 h-8 bg-[#061431] border border-[#2b4c8a] text-[#f4f0e1] group-hover:bg-[#a8e27c] group-hover:text-[#0b1f4b] transition-colors">
-                                <ArrowRight className="w-3.5 h-3.5" />
-                              </span>
-                            </div>
-                          </div>
                         </div>
-                      </button>
+                      </div>
+                    </>
+                  );
+
+                  return (
+                    <div
+                      key={ev.id}
+                      className="nst-event-slide w-[300px] sm:w-[320px] md:w-[340px] shrink-0 snap-start"
+                    >
+                      {liveHref ? (
+                        <Link
+                          href={liveHref}
+                          draggable={false}
+                          onClick={(e) => {
+                            if (dragStateRef.current.moved) {
+                              e.preventDefault();
+                              dragStateRef.current.moved = false;
+                            }
+                          }}
+                          className="fest-event-card group flex h-full w-full flex-col overflow-hidden border border-white/15 bg-[#071333] text-left"
+                          style={{ backgroundColor: '#071333' }}
+                        >
+                          {cardInner}
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (dragStateRef.current.moved) {
+                              dragStateRef.current.moved = false;
+                              return;
+                            }
+                            setSelectedEvent(ev);
+                          }}
+                          className="fest-event-card group flex h-full w-full cursor-pointer flex-col overflow-hidden border border-white/15 bg-[#071333] text-left"
+                          style={{ backgroundColor: '#071333' }}
+                        >
+                          {cardInner}
+                        </button>
+                      )}
                     </div>
                   );
                 })}
               </div>
-            )}
+            </ScrollReveal>
           </div>
         </section>
 
-        <PixelStepDivider from="#0b1f4b" to="#f4f0e1" />
+        {/* Clean 2-tone transition: Deep Navy -> Warm Cream */}
+        <PixelVoxelDivider from="#040A1E" to="#F7F5EE" />
 
         {/* ================================================================
-            SECTION 4 — WARM PARCHMENT: INTERACTIVE CLUBS & COMMUNITIES
+            DAY 0 TO DAY 3 SCHEDULE STRIP (Warm Cream #F7F5EE)
             ================================================================ */}
-        <section id="clubs" className="relative bg-[#f4f0e1] text-[#0b1f4b] nst-dots-paper py-20 sm:py-28 scroll-mt-16">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <section
+          id="schedule"
+          className="nst-cream-section relative bg-[#F7F5EE] text-[#0B1221] nst-dots-paper py-20 sm:py-28 scroll-mt-[84px]"
+          style={{ backgroundColor: '#F7F5EE', color: '#0B1221' }}
+        >
+          <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
+            <ScrollReveal className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <div className="font-pixel-hud text-[10px] text-[#1c61a1] mb-3">
-                  Independent Clubs · Click Any Club to Filter Events
-                </div>
-                <h2 className="font-pixel-display text-5xl sm:text-6xl lg:text-7xl leading-[0.9] text-[#0b1f4b]">
-                  Campus Clubs
+                <h2 className="font-editorial text-4xl font-extrabold tracking-[-0.035em] text-[#111827] sm:text-5xl">
+                  Day 0 to Day 3
                 </h2>
-                <p className="mt-3 text-[#4a5d80] max-w-xl text-sm sm:text-base">
-                  Every club operates its own roster, announcements, event approval
-                  queue, and attendance logs while sharing one campus-wide leaderboard.
-                </p>
               </div>
               <Link
-                href="/student/campus/clubs"
-                className="nst-link-cyan inline-flex items-center gap-2 font-pixel-hud text-[11px] transition-colors shrink-0"
+                href="/student/events"
+                className="font-editorial group inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#081330] transition-colors hover:text-[#0284C7]"
               >
-                View Club Directory <ArrowRight className="w-4 h-4" />
+                FULL SCHEDULE
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
-            </div>
+            </ScrollReveal>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {CAMPUS_CLUBS.map((club) => (
-                <div key={club.id} className="pixel-drop-paper h-full">
-                  <button
-                    type="button"
-                    onClick={() => handleClubFilter(club.name)}
-                    className="group text-left w-full h-full p-[2px] bg-[#cbbf9f] hover:bg-[#0b1f4b] pixel-cut-diag transition-colors cursor-pointer block"
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {DAY_SCHEDULE_CARDS.map((day, idx) => (
+                <ScrollReveal key={day.id} delayMs={idx * 75} className="h-full">
+                  <Link
+                    href="/student/campus/discover"
+                    className="fest-day-card group flex h-full flex-col overflow-hidden"
                   >
-                    <div className="bg-[#ebe5d0] group-hover:bg-[#f4f0e1] p-6 pixel-cut-diag h-full flex flex-col justify-between transition-colors">
-                      <div>
-                        <div className="flex items-start justify-between gap-4 mb-4">
-                          <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 bg-[#0b1f4b] flex items-center justify-center border-2 border-[#061431] shrink-0">
-                              <span className="font-pixel-display text-2xl" style={{ color: club.accent }}>
-                                {club.shortCode}
-                              </span>
-                            </div>
-                            <div>
-                              <h3 className="font-pixel-display text-3xl leading-none text-[#0b1f4b]">
-                                {club.name}
-                              </h3>
-                              <span className="font-pixel-hud text-[9px] text-[#1c61a1] mt-1 block">
-                                {club.category}
-                              </span>
-                            </div>
-                          </div>
-                          <ArrowRight className="w-4 h-4 text-[#4a5d80] group-hover:text-[#1c61a1] group-hover:translate-x-1 transition-all shrink-0 mt-1" />
-                        </div>
-                        <p className="text-sm text-[#4a5d80] leading-relaxed">
-                          {club.tagline}
-                        </p>
-                      </div>
-
-                      <div className="mt-6 pt-4 border-t-2 border-[#cbbf9f] flex items-center justify-between font-pixel-hud text-[10px]">
-                        <span className="text-[#0b1f4b]">{club.members} Members</span>
-                        <span className="text-[#1c61a1]">{club.eventsHosted} Events</span>
+                    {/* Crisp Pixel-Art Banner */}
+                    <div className="aspect-[16/9] w-full overflow-hidden bg-[#040A1E]">
+                      <div className="h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105">
+                        <DayScheduleBanner id={day.id} />
                       </div>
                     </div>
-                  </button>
-                </div>
+
+                    {/* Card Body */}
+                    <div className="flex flex-1 flex-col p-5">
+                      <span className="font-editorial text-[10px] font-bold uppercase tracking-[0.2em] text-[#4B5563]">
+                        {day.eyebrow}
+                      </span>
+
+                      <h3 className="font-editorial mt-2 text-xl font-extrabold tracking-[-0.02em] text-[#111827]">
+                        {day.title}
+                      </h3>
+
+                      <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-[#4B5563]">
+                        {day.summary}
+                      </p>
+
+                      {/* Bottom Hairline Divider + Session Count */}
+                      <div className="mt-auto pt-5">
+                        <div className="flex items-center justify-between border-t border-[#111827]/14 pt-3.5">
+                          <span className="font-editorial text-[11px] font-bold uppercase tracking-[0.16em] text-[#081330]">
+                            {day.sessionsLabel}
+                          </span>
+                          <ArrowRight className="h-3.5 w-3.5 text-[#4B5563] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#081330]" />
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+                </ScrollReveal>
               ))}
             </div>
           </div>
         </section>
 
-        <PixelStepDivider from="#f4f0e1" to="#0b1f4b" flip />
+        {/* Clean 2-tone transition: Warm Cream -> Dark Navy Headliner */}
+        <PixelVoxelDivider from="#F7F5EE" to="#040A1E" flip />
 
-        {/* ================================================================
-            SECTION 5 — DEEP NIGHT: INTERACTIVE DYNAMIC QR ATTENDANCE ENGINE
-            ================================================================ */}
-        <section id="attendance" className="relative bg-[#0b1f4b] text-[#f4f0e1] nst-dots-dark py-20 sm:py-28 scroll-mt-16">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-              {/* Left Explanation Pipeline */}
-              <div className="lg:col-span-7">
-                <div className="font-pixel-hud text-[10px] text-[#a8e27c] mb-3">
-                  Trustworthy Verification · Interactive Simulator
-                </div>
-                <h2 className="font-pixel-display text-5xl sm:text-6xl lg:text-7xl leading-[0.9] text-[#f4f0e1]">
-                  Dynamic QR <span className="text-[#6ad5e7]">Attendance</span>
-                </h2>
-                <p className="mt-5 text-[#a7b6d6] text-base sm:text-lg max-w-xl leading-relaxed">
-                  Static QR posters get screenshotted and forwarded in seconds.
-                  NST-Events projects a rotating cryptographic code paired with live
-                  geofence validation — so every mark proves physical presence.
-                </p>
+        {/* Atmospheric Headliner Showcase Banner */}
+        <section
+          ref={recapSectionRef}
+          aria-label="Headliner concert showcase"
+          className="relative z-10 flex h-[54vh] min-h-[360px] max-h-[560px] w-full items-end overflow-hidden bg-[#040A1E]"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            ref={recapImgRef}
+            src={FEST_CONFIG.headliner.imageSrc}
+            alt={FEST_CONFIG.headliner.imageAlt}
+            className={`absolute inset-0 h-full w-full object-cover object-center will-change-transform transition-opacity duration-500 ${
+              bannerPlaying ? 'opacity-100' : 'opacity-70'
+            }`}
+            style={{ transform: 'translate3d(0, 0, 0) scale(1.12)' }}
+          />
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 65% 75% at 72% 35%, rgba(56,189,248,0.32) 0%, rgba(124,58,237,0.28) 48%, rgba(4,10,30,0.88) 100%)',
+            }}
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(4,10,30,0.45) 0%, rgba(4,10,30,0.18) 38%, rgba(4,10,30,0.92) 100%)',
+            }}
+            aria-hidden="true"
+          />
 
-                <div className="mt-8 space-y-4">
-                  {[
-                    {
-                      step: '01',
-                      icon: Clock,
-                      title: '30-Second TOTP Rotation',
-                      desc: 'HMAC-signed payload rotates automatically every 30 seconds. Shared screenshots expire before anyone can scan them.',
-                    },
-                    {
-                      step: '02',
-                      icon: Radar,
-                      title: 'PostGIS Campus Geofence',
-                      desc: 'Server validates student GPS coordinates inside the venue polygon and flags mock-location spoofing attempts.',
-                    },
-                    {
-                      step: '03',
-                      icon: Lock,
-                      title: 'Audited Offline Ops Mode',
-                      desc: 'If auditorium Wi-Fi drops, authorized organizer devices cache encrypted scans and reconcile cleanly on reconnect.',
-                    },
-                  ].map(({ step, icon: Icon, title, desc }) => (
-                    <div key={step} className="pixel-drop-sm">
-                      <div className="p-[2px] bg-[#2b4c8a] pixel-cut-sm">
-                        <div className="flex items-start gap-4 bg-[#112a60] p-4 pixel-cut-sm">
-                          <div className="w-11 h-11 bg-[#061431] border-2 border-[#6ad5e7] flex items-center justify-center shrink-0">
-                            <Icon className="w-5 h-5 text-[#a8e27c]" />
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-pixel-hud text-[9px] text-[#d9a520]">STEP {step}</span>
-                              <h3 className="font-pixel-hud text-xs text-[#f4f0e1]">{title}</h3>
-                            </div>
-                            <p className="text-xs sm:text-sm text-[#a7b6d6] mt-1 leading-relaxed">{desc}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+          <div className="relative z-10 mx-auto flex w-full max-w-[1360px] items-end justify-between gap-6 px-5 pb-10 sm:px-8 sm:pb-12 lg:px-12 lg:pb-14">
+            <ScrollReveal className="max-w-3xl">
+              <h2 className="font-editorial text-5xl font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-white sm:text-6xl lg:text-[78px]">
+                <span className="block">{FEST_CONFIG.headliner.line1}</span>
+                <span className="block text-[#F7F5EE]/92">{FEST_CONFIG.headliner.line2}</span>
+              </h2>
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <span className="font-editorial text-[11px] font-bold uppercase tracking-[0.2em] text-[#CBD5E1] sm:text-xs">
+                  {FEST_CONFIG.headliner.meta}
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {FEST_CONFIG.headliner.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="font-editorial border border-white/25 bg-[#040A1E]/55 px-2.5 py-1 text-[10px] font-semibold tracking-[0.06em] text-[#F8FAFC] backdrop-blur-sm"
+                    >
+                      {tag}
+                    </span>
                   ))}
                 </div>
               </div>
+            </ScrollReveal>
 
-              {/* Right Interactive Rotating QR Card */}
-              <div className="lg:col-span-5 flex justify-center">
-                <div className="w-full max-w-sm pixel-drop-gold">
-                  <div className="p-[3px] bg-[#6ad5e7] pixel-cut-diag-lg">
-                    <div className="bg-[#112a60] p-6 pixel-cut-diag-lg">
-                      {/* Venue Switcher */}
-                      <div className="flex gap-1.5 mb-4">
-                        {QR_VENUES.map((v, i) => (
-                          <button
-                            key={v.id}
-                            type="button"
-                            aria-pressed={activeVenueIdx === i}
-                            onClick={() => {
-                              setActiveVenueIdx(i);
-                              setScanVerified(false);
-                            }}
-                            className={`flex-1 py-1.5 px-1 font-pixel-hud text-[8px] border transition-colors cursor-pointer ${
-                              activeVenueIdx === i
-                                ? 'bg-[#a8e27c] text-[#0b1f4b] border-[#061431]'
-                                : 'bg-[#061431] text-[#a7b6d6] border-[#2b4c8a] hover:text-[#f4f0e1]'
-                            }`}
-                          >
-                            {v.label}
-                          </button>
-                        ))}
-                      </div>
-
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="inline-flex items-center gap-2 font-pixel-hud text-[10px] text-[#a8e27c]">
-                          <span className="w-2 h-2 bg-[#a8e27c] animate-nst-pulse" />
-                          LIVE TOTP
-                        </span>
-                        <span className="font-mono text-xs text-[#6ad5e7] font-bold">
-                          {String(secondsLeft).padStart(2, '0')}s
-                        </span>
-                      </div>
-
-                      {/* QR Container */}
-                      <div className="relative bg-[#f4f0e1] p-4 flex items-center justify-center border-4 border-[#061431]">
-                        <QRCodeSVG
-                          value={qrPayload}
-                          size={204}
-                          bgColor="#f4f0e1"
-                          fgColor="#061431"
-                          level="M"
-                        />
-                        {scanVerified && (
-                          <div className="absolute inset-0 bg-[#061431]/92 flex flex-col items-center justify-center text-center p-4">
-                            <CheckCircle2 className="w-12 h-12 text-[#a8e27c] mb-2" />
-                            <div className="font-pixel-display text-3xl text-[#a8e27c]">VERIFIED</div>
-                            <div className="font-pixel-hud text-[9px] text-[#f4f0e1] mt-1">
-                              {activeVenue.label} · +{activeVenue.xp} XP
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Countdown Progress Bar */}
-                      <div className="mt-4">
-                        <div className="flex items-center justify-between font-pixel-hud text-[9px] text-[#a7b6d6] mb-1.5">
-                          <span>Window #{qrStep % 10000}</span>
-                          <span>Radius {activeVenue.radius}</span>
-                        </div>
-                        <div className="w-full h-2.5 bg-[#061431] overflow-hidden">
-                          <div
-                            className="h-full bg-[#a8e27c] transition-all duration-700 ease-linear"
-                            style={{ width: `${(secondsLeft / 30) * 100}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Interactive Demo Controls */}
-                      <div className="mt-4 grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={handleSimulateScan}
-                          className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-[#a8e27c] hover:bg-[#bce998] text-[#0b1f4b] border-2 border-[#061431] font-pixel-hud text-[9px] cursor-pointer"
-                        >
-                          <ScanLine className="w-3.5 h-3.5" /> Simulate Scan
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleCopyPayload}
-                          className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-[#061431] hover:bg-[#163675] text-[#6ad5e7] border-2 border-[#2b4c8a] font-pixel-hud text-[9px] cursor-pointer"
-                        >
-                          {copiedPayload ? <Check className="w-3.5 h-3.5 text-[#a8e27c]" /> : <Copy className="w-3.5 h-3.5" />}
-                          {copiedPayload ? 'Copied' : 'Copy URI'}
-                        </button>
-                      </div>
-
-                      <div className="mt-3 pt-3 border-t border-[#2b4c8a] font-mono text-[10px] text-[#a7b6d6] truncate">
-                        GEO: {activeVenue.coords} ({activeVenue.radius})
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={() => setBannerPlaying((v) => !v)}
+              aria-label={bannerPlaying ? 'Pause ambient stage lighting' : 'Resume ambient stage lighting'}
+              aria-pressed={!bannerPlaying}
+              className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center border border-white/30 bg-[#040A1E]/55 text-white backdrop-blur-sm transition-colors hover:border-[#B6FF33] hover:text-[#B6FF33]"
+            >
+              {bannerPlaying ? (
+                <Pause className="h-4 w-4" strokeWidth={2.2} />
+              ) : (
+                <Play className="h-4 w-4" strokeWidth={2.2} />
+              )}
+            </button>
           </div>
         </section>
 
-        <PixelStepDivider from="#0b1f4b" to="#f4f0e1" />
-
         {/* ================================================================
-            SECTION 6 — WARM PARCHMENT: LEADERBOARD & TWO-TIER ROLE MODEL
+            PRO-SHOW NIGHTS SECTION (Dark Starry Navy)
             ================================================================ */}
-        <section id="leaderboard" className="relative bg-[#f4f0e1] text-[#0b1f4b] nst-dots-paper py-20 sm:py-28 scroll-mt-16">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <section
+          id="pro-shows"
+          className="relative overflow-hidden bg-gradient-to-b from-[#040A1E] via-[#06102A] to-[#081330] py-20 text-[#F8FAFC] sm:py-28 scroll-mt-[84px]"
+        >
+          <Starfield density="full" className="opacity-65" />
+
+          <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
+            <ScrollReveal className="mb-14 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <div className="font-pixel-hud text-[10px] text-[#1c61a1] mb-3">
-                  Campus Standings · Verified XP
-                </div>
-                <h2 className="font-pixel-display text-5xl sm:text-6xl lg:text-7xl leading-[0.9] text-[#0b1f4b]">
-                  Leaderboard
+                <p className="font-editorial mb-2.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#F59E0B]">
+                  {FEST_CONFIG.scheduleCue}
+                </p>
+                <h2 className="font-editorial text-4xl font-extrabold tracking-[-0.035em] text-[#F8FAFC] sm:text-5xl">
+                  Pro-Show nights
                 </h2>
               </div>
+              <p className="max-w-sm text-sm leading-relaxed text-[#94A3B8]">
+                Three headline evenings across the floating realms of campus — lights, live sound, and closing night magic.
+              </p>
+            </ScrollReveal>
 
-              <div className="inline-flex border-2 border-[#0b1f4b] bg-[#ebe5d0] p-1 w-fit">
-                <button
-                  type="button"
-                  aria-pressed={leaderboardTab === 'students'}
-                  onClick={() => setLeaderboardTab('students')}
-                  className={`px-4 py-2 font-pixel-hud text-[10px] cursor-pointer transition-colors ${
-                    leaderboardTab === 'students'
-                      ? 'bg-[#0b1f4b] text-[#a8e27c]'
-                      : 'text-[#0b1f4b] hover:bg-[#e2dac0]'
-                  }`}
-                >
-                  Top Students
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={leaderboardTab === 'clubs'}
-                  onClick={() => setLeaderboardTab('clubs')}
-                  className={`px-4 py-2 font-pixel-hud text-[10px] cursor-pointer transition-colors ${
-                    leaderboardTab === 'clubs'
-                      ? 'bg-[#0b1f4b] text-[#a8e27c]'
-                      : 'text-[#0b1f4b] hover:bg-[#e2dac0]'
-                  }`}
-                >
-                  Top Clubs
-                </button>
-              </div>
-            </div>
-
-            <div className="bg-[#ebe5d0] border-2 border-[#0b1f4b] pixel-shadow-static overflow-x-auto">
-              {leaderboardTab === 'students' ? (
-                <table className="w-full text-left border-collapse min-w-[600px]">
-                  <thead>
-                    <tr className="bg-[#0b1f4b] text-[#f4f0e1] font-pixel-hud text-[10px]">
-                      <th className="py-3.5 px-5">Rank</th>
-                      <th className="py-3.5 px-5">Student</th>
-                      <th className="py-3.5 px-5">Primary Club</th>
-                      <th className="py-3.5 px-5 text-center">Events</th>
-                      <th className="py-3.5 px-5 text-right">Verified XP</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {STUDENT_LEADERBOARD.map((row) => (
-                      <tr
-                        key={row.handle}
-                        className="border-t-2 border-[#cbbf9f] hover:bg-[#e2dac0]/70 transition-colors"
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-10">
+              {PRO_SHOW_NIGHTS.map((night, idx) => (
+                <ScrollReveal key={night.id} delayMs={idx * 110} className="flex flex-col">
+                  <div className="relative mx-auto w-full max-w-[380px] pb-2">
+                    <div className={night.floatClass}>
+                      <div
+                        className="relative aspect-[4/3] w-full overflow-hidden"
+                        style={{
+                          WebkitMaskImage:
+                            'radial-gradient(ellipse 88% 88% at 50% 50%, black 60%, transparent 100%)',
+                          maskImage:
+                            'radial-gradient(ellipse 88% 88% at 50% 50%, black 60%, transparent 100%)',
+                        }}
                       >
-                        <td className="py-4 px-5">
-                          <span
-                            className={`inline-flex items-center justify-center w-8 h-8 font-pixel-display text-2xl border-2 border-[#0b1f4b] ${
-                              row.rank === 1
-                                ? 'bg-[#d9a520] text-[#0b1f4b]'
-                                : row.rank === 2
-                                  ? 'bg-[#cbd5e1] text-[#0b1f4b]'
-                                  : row.rank === 3
-                                    ? 'bg-[#e6a972] text-[#0b1f4b]'
-                                    : 'bg-[#f4f0e1] text-[#0b1f4b]'
-                            }`}
-                          >
-                            {row.rank}
-                          </span>
-                        </td>
-                        <td className="py-4 px-5">
-                          <div className="font-semibold text-[#0b1f4b]">{row.name}</div>
-                          <div className="font-mono text-xs text-[#4a5d80]">{row.handle}</div>
-                        </td>
-                        <td className="py-4 px-5">
-                          <button
-                            type="button"
-                            onClick={() => handleClubFilter(row.club)}
-                            className="font-pixel-hud text-[10px] px-2.5 py-1 bg-[#f4f0e1] border border-[#cbbf9f] hover:border-[#0b1f4b] text-[#1c61a1] cursor-pointer"
-                          >
-                            {row.club}
-                          </button>
-                        </td>
-                        <td className="py-4 px-5 text-center font-mono text-sm font-bold text-[#0b1f4b]">
-                          {row.events}
-                        </td>
-                        <td className="py-4 px-5 text-right font-pixel-display text-3xl text-[#1c61a1]">
-                          {row.xp.toLocaleString()}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <table className="w-full text-left border-collapse min-w-[600px]">
-                  <thead>
-                    <tr className="bg-[#0b1f4b] text-[#f4f0e1] font-pixel-hud text-[10px]">
-                      <th className="py-3.5 px-5">Rank</th>
-                      <th className="py-3.5 px-5">Club</th>
-                      <th className="py-3.5 px-5 text-center">Members</th>
-                      <th className="py-3.5 px-5 text-center">Check-In Rate</th>
-                      <th className="py-3.5 px-5 text-right">Total XP</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {CLUB_LEADERBOARD.map((row) => (
-                      <tr
-                        key={row.code}
-                        className="border-t-2 border-[#cbbf9f] hover:bg-[#e2dac0]/70 transition-colors"
-                      >
-                        <td className="py-4 px-5">
-                          <span
-                            className={`inline-flex items-center justify-center w-8 h-8 font-pixel-display text-2xl border-2 border-[#0b1f4b] ${
-                              row.rank === 1 ? 'bg-[#d9a520] text-[#0b1f4b]' : 'bg-[#f4f0e1] text-[#0b1f4b]'
-                            }`}
-                          >
-                            {row.rank}
-                          </span>
-                        </td>
-                        <td className="py-4 px-5 font-semibold text-[#0b1f4b]">
-                          {row.name}{' '}
-                          <span className="font-pixel-hud text-[9px] text-[#4a5d80] ml-1">
-                            ({row.code})
-                          </span>
-                        </td>
-                        <td className="py-4 px-5 text-center font-mono text-sm font-bold text-[#0b1f4b]">
-                          {row.members}
-                        </td>
-                        <td className="py-4 px-5 text-center font-pixel-hud text-xs text-[#1c61a1]">
-                          {row.attendanceRate}
-                        </td>
-                        <td className="py-4 px-5 text-right font-pixel-display text-3xl text-[#1c61a1]">
-                          {row.xp.toLocaleString()}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
-
-            {/* Two-Tier Role System Cards with unclipped drop shadows */}
-            <div className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="pixel-drop-sm">
-                <div className="p-[2px] bg-[#061431] pixel-cut-diag h-full">
-                  <div className="bg-[#0b1f4b] text-[#f4f0e1] p-6 pixel-cut-diag h-full">
-                    <div className="font-pixel-hud text-[10px] text-[#a8e27c] mb-2">Tier 1 · Global Role</div>
-                    <h3 className="font-pixel-display text-3xl mb-3">Platform-Wide Identity</h3>
-                    <p className="text-sm text-[#a7b6d6] leading-relaxed mb-4">
-                      One global role per institutional account enforced by both Express RBAC and PostgreSQL Row-Level Security.
-                    </p>
-                    <div className="flex flex-wrap gap-2 font-pixel-hud text-[9px]">
-                      <span className="px-2.5 py-1 bg-[#112a60] border border-[#2b4c8a] text-[#6ad5e7]">STUDENT</span>
-                      <span className="px-2.5 py-1 bg-[#112a60] border border-[#2b4c8a] text-[#d9a520]">FACULTY_ADMIN</span>
-                      <span className="px-2.5 py-1 bg-[#112a60] border border-[#2b4c8a] text-[#a8e27c]">PLATFORM_ADMIN</span>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={night.islandSrc}
+                          alt={night.islandAlt}
+                          className="h-full w-full object-contain mix-blend-lighten"
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
 
-              <div className="pixel-drop-sm">
-                <div className="p-[2px] bg-[#061431] pixel-cut-diag h-full">
-                  <div className="bg-[#0b1f4b] text-[#f4f0e1] p-6 pixel-cut-diag h-full">
-                    <div className="font-pixel-hud text-[10px] text-[#6ad5e7] mb-2">Tier 2 · Club Role</div>
-                    <h3 className="font-pixel-display text-3xl mb-3">Scoped Per Membership</h3>
-                    <p className="text-sm text-[#a7b6d6] leading-relaxed mb-4">
-                      Hold different permissions across different clubs simultaneously — e.g. admin in one, member in another.
+                  <div className="relative flex flex-1 flex-col overflow-hidden border border-white/14 bg-[#0B1633]/92 p-6 backdrop-blur-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1">
+                    <div
+                      className="absolute inset-x-0 top-0 h-[3px]"
+                      style={{ backgroundColor: night.accentHex }}
+                      aria-hidden="true"
+                    />
+                    <span
+                      className="font-editorial text-[11px] font-bold uppercase tracking-[0.2em]"
+                      style={{ color: night.accentHex }}
+                    >
+                      {night.dayEyebrow}
+                    </span>
+                    <h3 className="font-editorial mt-2 text-2xl font-extrabold tracking-[-0.02em] text-[#F8FAFC]">
+                      {night.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8]">
+                      {night.subtitle}
                     </p>
-                    <div className="flex flex-wrap gap-2 font-pixel-hud text-[9px]">
-                      <span className="px-2.5 py-1 bg-[#112a60] border border-[#2b4c8a] text-[#d9a520]">FACULTY_MENTOR</span>
-                      <span className="px-2.5 py-1 bg-[#112a60] border border-[#2b4c8a] text-[#a8e27c]">CLUB_ADMIN</span>
-                      <span className="px-2.5 py-1 bg-[#112a60] border border-[#2b4c8a] text-[#6ad5e7]">CORE_MEMBER</span>
-                      <span className="px-2.5 py-1 bg-[#112a60] border border-[#2b4c8a] text-[#f4f0e1]">MEMBER</span>
+                    <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                      {night.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="font-editorial border border-white/14 bg-[#040A1E]/70 px-2.5 py-1 text-[10px] font-medium tracking-[0.06em] text-[#CBD5E1]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
                     </div>
                   </div>
-                </div>
-              </div>
+                </ScrollReveal>
+              ))}
             </div>
           </div>
         </section>
 
-        <PixelStepDivider from="#f4f0e1" to="#0b1f4b" flip />
+        {/* ================================================================
+            4. PASSES SHOWCASE SECTION (Deep Midnight Blue #040A1E)
+            ================================================================ */}
+        <section
+          id="passes"
+          className="relative overflow-hidden border-t border-white/10 bg-[#040A1E] py-20 text-[#F8FAFC] sm:py-28 scroll-mt-[84px]"
+        >
+          <Starfield density="full" className="opacity-70" />
+
+          <div className="relative z-10 mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-10">
+            <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
+              {/* Left: Floating Pixel-Art Treasure Chest / Pass Crate */}
+              <ScrollReveal className="flex flex-col items-center justify-center lg:col-span-5">
+                <PixelPassChest />
+              </ScrollReveal>
+
+              {/* Right: Crisp Dark Bordered Glass Card */}
+              <ScrollReveal delayMs={100} className="lg:col-span-7">
+                <div className="border border-white/18 bg-[#0B1633]/88 p-7 backdrop-blur-md shadow-[0_28px_72px_-28px_rgba(0,0,0,0.85)] sm:p-10">
+                  <span className="font-pixel-hud inline-block border border-[#B6FF33]/40 bg-[#040A1E]/85 px-2.5 py-1 text-[9px] text-[#B6FF33]">
+                    {FEST_CONFIG.name} • {FEST_CONFIG.city.toUpperCase()}
+                  </span>
+
+                  <h2 className="font-editorial mt-4 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl">
+                    All-Access Pass
+                  </h2>
+
+                  <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#94A3B8]">
+                    One verified campus pass for year-round events, workshops, club nights, and instant offline QR verification at Newton School of Technology, Pune.
+                  </p>
+
+                  {/* Pricing Row — honest TBA state (no fabricated rupee price until backend pricing ships) */}
+                  <div className="mt-7 flex flex-wrap items-center gap-3.5 border-y border-white/12 py-5">
+                    <span className="font-editorial text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-4xl">
+                      TBA
+                    </span>
+                    <span className="font-editorial text-xs font-medium uppercase tracking-[0.14em] text-[#94A3B8]">
+                      Pricing Announced Soon
+                    </span>
+                    <span className="font-pixel-hud ml-auto bg-[#B6FF33] px-2.5 py-1 text-[10px] font-bold text-[#040A1E]">
+                      UP TO -25% OFF
+                    </span>
+                  </div>
+
+                  {/* 3-Column Mini Feature Strip */}
+                  <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:divide-x sm:divide-white/12">
+                    <div className="sm:pr-4">
+                      <span className="font-editorial block text-[10px] font-bold uppercase tracking-[0.2em] text-[#38BDF8]">
+                        ENTRY
+                      </span>
+                      <span className="font-editorial mt-1 block text-sm font-semibold text-white">
+                        All year events
+                      </span>
+                    </div>
+                    <div className="sm:px-4">
+                      <span className="font-editorial block text-[10px] font-bold uppercase tracking-[0.2em] text-[#F59E0B]">
+                        PRO SHOWS
+                      </span>
+                      <span className="font-editorial mt-1 block text-sm font-semibold text-white">
+                        Every night
+                      </span>
+                    </div>
+                    <div className="sm:pl-4">
+                      <span className="font-editorial block text-[10px] font-bold uppercase tracking-[0.2em] text-[#B6FF33]">
+                        ID
+                      </span>
+                      <span className="font-editorial mt-1 block text-sm font-semibold text-white">
+                        Works offline
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Full-Width Action Button */}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      showToast('All-Access Pass pricing and release dates will be announced soon — stay tuned!')
+                    }
+                    className="nst-btn-primary mt-8 w-full py-3.5 text-sm font-extrabold tracking-widest"
+                  >
+                    COMING SOON
+                  </button>
+                </div>
+              </ScrollReveal>
+            </div>
+          </div>
+        </section>
+
+        {/* Clean 2-tone transition: Deep Navy -> Warm Cream */}
+        <PixelVoxelDivider from="#040A1E" to="#F7F5EE" />
 
         {/* ================================================================
-            SECTION 7 — DEEP NIGHT: FAQ & CAMPUS GATEWAY
+            FAQ SECTION (Solid Warm Cream #F7F5EE — High-Contrast Dark Ink)
             ================================================================ */}
-        <section id="faq" className="relative bg-[#0b1f4b] text-[#f4f0e1] nst-dots-dark py-20 sm:py-28 scroll-mt-16">
-          <div className="max-w-[920px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <div className="font-pixel-hud text-[10px] text-[#6ad5e7] mb-3">
-                Platform Guide
-              </div>
-              <h2 className="font-pixel-display text-5xl sm:text-6xl lg:text-7xl leading-[0.9] text-[#f4f0e1]">
-                Questions
-              </h2>
-            </div>
+        <section
+          id="faq"
+          className="nst-cream-section relative bg-[#F7F5EE] text-[#0B1221] nst-dots-paper py-20 sm:py-28 scroll-mt-[84px]"
+          style={{ backgroundColor: '#F7F5EE', color: '#0B1221' }}
+        >
+          <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+              <ScrollReveal className="lg:col-span-4">
+                <h2 className="font-editorial text-4xl font-extrabold tracking-[-0.035em] text-[#0B1221] sm:text-5xl">
+                  Questions
+                </h2>
+                <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#334155]">
+                  Everything you need to know about registrations, passes, team squads, and dynamic QR check-ins.
+                </p>
+              </ScrollReveal>
 
-            <div className="space-y-3">
-              {PLATFORM_FAQS.map((item, idx) => {
-                const isOpen = openFaq === idx;
-                const panelId = `faq-panel-${idx}`;
-                return (
-                  <div key={item.q} className="pixel-drop-sm">
-                    <div
-                      className={`p-[2px] pixel-cut-sm transition-colors ${
-                        isOpen ? 'bg-[#6ad5e7]' : 'bg-[#2b4c8a]'
-                      }`}
-                    >
-                      <div className={`${isOpen ? 'bg-[#163675]' : 'bg-[#112a60]'} pixel-cut-sm transition-colors`}>
+              <ScrollReveal className="lg:col-span-8" delayMs={100}>
+                <div className="border-t border-slate-300/80">
+                  {FEST_FAQS.map((item, idx) => {
+                    const isOpen = openFaq === idx;
+                    const panelId = `fest-faq-panel-${idx}`;
+                    const num = String(idx + 1).padStart(2, '0');
+                    return (
+                      <div key={item.q} className="border-b border-slate-300/80">
                         <button
                           type="button"
                           aria-expanded={isOpen}
                           aria-controls={panelId}
                           onClick={() => setOpenFaq(isOpen ? null : idx)}
-                          className="w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-4 text-left cursor-pointer"
+                          className="group flex w-full cursor-pointer items-center justify-between gap-6 py-6 text-left"
                         >
-                          <span className="font-semibold text-sm sm:text-base text-[#f4f0e1]">
-                            {item.q}
-                          </span>
-                          <ChevronDown
-                            className={`w-5 h-5 text-[#a8e27c] shrink-0 transition-transform duration-200 ${
-                              isOpen ? 'rotate-180' : ''
-                            }`}
-                          />
-                        </button>
-                        {isOpen && (
-                          <div
-                            id={panelId}
-                            className="px-5 sm:px-6 pb-5 text-sm text-[#a7b6d6] leading-relaxed border-t border-[#2b4c8a]/60 pt-3"
-                          >
-                            {item.a}
+                          <div className="flex items-baseline gap-5 sm:gap-7">
+                            <span className="font-mono text-xs font-semibold tabular-nums text-[#475569]">
+                              {num}
+                            </span>
+                            <span className="font-editorial text-base font-bold text-[#0B1221] transition-colors group-hover:text-[#0284C7] sm:text-lg">
+                              {item.q}
+                            </span>
                           </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                          <span
+                            className="flex h-8 w-8 shrink-0 items-center justify-center text-[#0B1221] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            style={{ transform: isOpen ? 'rotate(45deg)' : 'rotate(0deg)' }}
+                            aria-hidden="true"
+                          >
+                            <Plus className="h-5 w-5" strokeWidth={1.75} />
+                          </span>
+                        </button>
 
-            {/* Bottom CTA Banner */}
-            <div className="mt-16 pixel-drop-sm">
-              <div className="p-[2px] bg-[#a8e27c] pixel-cut-diag">
-                <div className="bg-[#112a60] p-8 sm:p-10 pixel-cut-diag text-center">
-                  <div className="inline-flex items-center gap-2 font-pixel-hud text-[10px] text-[#a8e27c] mb-3">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    Ready to Explore?
-                  </div>
-                  <h3 className="font-pixel-display text-4xl sm:text-5xl text-[#f4f0e1] leading-none">
-                    Step into the Campus Hub
-                  </h3>
-                  <p className="mt-3 text-sm sm:text-base text-[#a7b6d6] max-w-lg mx-auto">
-                    Browse upcoming sessions, track your personal schedule, explore student projects,
-                    and sign in with your NST institutional email.
-                  </p>
-                  <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
-                    <Link
-                      href="/student/home"
-                      className="nst-btn-primary px-7 py-3 text-xs"
-                    >
-                      Open Student Home <ArrowRight className="w-4 h-4" />
-                    </Link>
-                    <Link
-                      href="/projects"
-                      className="nst-btn-secondary px-6 py-3 text-xs"
-                    >
-                      Student Projects
-                    </Link>
-                  </div>
+                        <div
+                          id={panelId}
+                          className="fest-accordion-panel"
+                          data-open={isOpen ? 'true' : 'false'}
+                        >
+                          <div className="fest-accordion-inner">
+                            <p className="pb-6 pl-9 pr-10 text-sm leading-[1.75] text-[#1E293B] sm:pl-12 sm:text-[15px]">
+                              {item.a}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-              </div>
+              </ScrollReveal>
             </div>
           </div>
         </section>
+
+        {/* Clean 2-tone transition: Warm Cream -> Dark Navy Footer */}
+        <PixelVoxelDivider from="#F7F5EE" to="#040A1E" flip />
       </main>
 
-      {/* ================================================================
-          FOOTER
-          ================================================================ */}
-      <footer className="bg-[#061431] border-t-2 border-[#2b4c8a] text-[#a7b6d6] py-14 mt-auto">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-12 gap-10">
-          <div className="md:col-span-5">
-            <div className="flex items-center gap-3 mb-4">
-              <NstPixelLogo className="w-9 h-9" />
-              <div>
-                <div className="font-pixel-display text-3xl text-[#f4f0e1] leading-none">
-                  NST EVENTS
-                </div>
-                <div className="font-pixel-hud text-[9px] text-[#6ad5e7] mt-0.5">
-                  Newton School of Technology · Pune
-                </div>
-              </div>
-            </div>
-            <p className="text-sm leading-relaxed text-[#a7b6d6] max-w-sm">
-              Unified campus event management, multi-club operations, dynamic QR
-              attendance, and leaderboard platform built by the NST Student
-              Developer Community.
-            </p>
-          </div>
+      <FestFooter onNotice={showToast} />
 
-          <div className="md:col-span-3">
-            <div className="font-pixel-hud text-[10px] text-[#a8e27c] mb-4">Platform</div>
-            <ul className="space-y-2.5 text-sm">
-              <li><Link href="/student/campus/discover" className="nst-link-footer transition-colors">Discover Events</Link></li>
-              <li><Link href="/student/home" className="nst-link-footer transition-colors">Student Hub</Link></li>
-              <li><Link href="/projects" className="nst-link-footer transition-colors">Student Projects</Link></li>
-              <li><Link href="/students" className="nst-link-footer transition-colors">Student Directory</Link></li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-4">
-            <div className="font-pixel-hud text-[10px] text-[#a8e27c] mb-4">Access & Info</div>
-            <ul className="space-y-2.5 text-sm">
-              <li><Link href="/login" className="nst-link-footer transition-colors">Institutional Sign In</Link></li>
-              <li><a href="#faq" className="nst-link-footer transition-colors">FAQ & Role Model</a></li>
-              <li>
-                <a
-                  href="https://github.com/Aadirajp/NST-Event"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="nst-link-footer transition-colors inline-flex items-center gap-1.5"
-                >
-                  GitHub Repository <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </li>
-              <li className="text-xs font-mono text-[#6ad5e7] pt-1">
-                @adypu.edu.in · @newtonschool.co
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 mt-10 pt-6 border-t border-[#2b4c8a]/50 flex flex-col sm:flex-row items-center justify-between gap-3 font-pixel-hud text-[9px] text-[#a7b6d6]">
-          <span>© 2026 NST Events · Newton School of Technology SDC</span>
-          <span>ADYPU Campus · Pune, Maharashtra</span>
-        </div>
-      </footer>
-
-      {/* ================================================================
-          EVENT DETAIL MODAL
-          ================================================================ */}
+      {/* Event Detail Preview Modal */}
       {selectedEvent && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#061431]/82 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#040A1E]/84 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
-          aria-labelledby="event-modal-title"
+          aria-labelledby="fest-event-modal-title"
           onClick={() => setSelectedEvent(null)}
         >
-          <div className="w-full max-w-lg pixel-drop-gold" onClick={(e) => e.stopPropagation()}>
-            <div className="p-[3px] bg-[#6ad5e7] pixel-cut-diag">
-              <div className="bg-[#112a60] pixel-cut-diag p-6 sm:p-8 text-[#f4f0e1] relative">
-                <button
-                  type="button"
-                  onClick={() => setSelectedEvent(null)}
-                  aria-label="Close modal"
-                  className="absolute top-4 right-4 w-9 h-9 bg-[#061431] border border-[#2b4c8a] flex items-center justify-center text-[#f4f0e1] hover:border-[#a8e27c] cursor-pointer"
+          <div
+            className="relative w-full max-w-lg overflow-hidden border border-[#38BDF8]/40 bg-[#0B1633] text-[#F8FAFC] shadow-[0_32px_80px_-24px_rgba(0,0,0,0.85)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#040A1E]">
+              {selectedEvent.imageSrc ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={selectedEvent.imageSrc}
+                  alt={selectedEvent.imageAlt}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <SpecialEventBanner id={selectedEvent.id} />
+              )}
+              <button
+                type="button"
+                onClick={() => setSelectedEvent(null)}
+                aria-label="Close event preview"
+                className="absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center border border-white/25 bg-[#040A1E]/85 text-[#F8FAFC] hover:border-[#B6FF33] hover:text-[#B6FF33]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+              <span
+                className={`font-pixel-hud absolute left-4 top-4 px-2.5 py-1 text-[9px] ${
+                  selectedEvent.format === 'TEAM'
+                    ? 'bg-[#B6FF33] text-[#060D21]'
+                    : 'border border-[#38BDF8]/50 bg-[#040A1E]/90 text-[#38BDF8]'
+                }`}
+              >
+                {selectedEvent.format}
+              </span>
+            </div>
+
+            <div className="p-6 sm:p-7">
+              <span
+                className="font-editorial text-[10px] font-bold uppercase tracking-[0.22em]"
+                style={{ color: selectedEvent.accentHex }}
+              >
+                {selectedEvent.categoryLabel}
+                {selectedEvent.clubName ? ` • ${selectedEvent.clubName}` : ''}
+              </span>
+              <h3
+                id="fest-event-modal-title"
+                className="font-editorial mt-2 text-2xl font-extrabold tracking-[-0.02em] text-[#F8FAFC]"
+              >
+                {selectedEvent.title}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#94A3B8]">
+                {selectedEvent.description}
+              </p>
+
+              <div className="mt-5 grid grid-cols-1 gap-2.5 border-y border-white/12 py-4 text-xs text-[#CBD5E1] sm:grid-cols-2">
+                {selectedEvent.dateLabel && (
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-3.5 w-3.5 text-[#38BDF8]" />
+                    <span>{selectedEvent.dateLabel}</span>
+                  </div>
+                )}
+                {selectedEvent.venue && (
+                  <div className="flex items-center gap-2">
+                    <MapPin className="h-3.5 w-3.5 text-[#F59E0B]" />
+                    <span>{selectedEvent.venue}</span>
+                  </div>
+                )}
+                <div className="flex items-center gap-2">
+                  <Users className="h-3.5 w-3.5 text-[#B6FF33]" />
+                  <span>{selectedEvent.format === 'TEAM' ? 'Team Event' : 'Solo Entry'}</span>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                <span className="font-editorial text-xs font-extrabold uppercase tracking-[0.14em] text-[#F8FAFC]">
+                  {selectedEvent.isLiveBackendEvent
+                    ? selectedEvent.registrationStatus || 'PUBLISHED'
+                    : selectedEvent.footerLabel}
+                </span>
+
+                <Link
+                  href={
+                    selectedEvent.isLiveBackendEvent
+                      ? selectedEvent.slug
+                        ? `/event/${selectedEvent.slug}`
+                        : `/student/events/${selectedEvent.id}`
+                      : '/student/campus/discover'
+                  }
+                  className="nst-btn-primary px-6 py-3 text-[11px]"
                 >
-                  <X className="w-4 h-4" />
-                </button>
-
-                <div className="flex items-center gap-4 mb-5 pr-10">
-                  <EventPixelEmblem kind={selectedEvent.category} />
-                  <div>
-                    <div className="font-pixel-hud text-[10px] text-[#6ad5e7]">
-                      {selectedEvent.club} · {selectedEvent.category}
-                    </div>
-                    <h3 id="event-modal-title" className="font-pixel-display text-4xl leading-none text-[#f4f0e1] mt-1">
-                      {selectedEvent.title}
-                    </h3>
-                  </div>
-                </div>
-
-                <p className="text-sm text-[#a7b6d6] leading-relaxed mb-6">
-                  {selectedEvent.description}
-                </p>
-
-                <div className="grid grid-cols-2 gap-3 mb-6 font-pixel-hud text-[9px]">
-                  <div className="bg-[#061431] p-3 border border-[#2b4c8a]">
-                    <div className="text-[#a7b6d6]">Date & Time</div>
-                    <div className="text-[#f4f0e1] mt-1">{selectedEvent.dateLabel} · {selectedEvent.timeLabel}</div>
-                  </div>
-                  <div className="bg-[#061431] p-3 border border-[#2b4c8a]">
-                    <div className="text-[#a7b6d6]">Venue</div>
-                    <div className="text-[#f4f0e1] mt-1">{selectedEvent.venue}</div>
-                  </div>
-                  <div className="bg-[#061431] p-3 border border-[#2b4c8a]">
-                    <div className="text-[#a7b6d6]">Format</div>
-                    <div className="text-[#6ad5e7] mt-1">
-                      {selectedEvent.format} {selectedEvent.teamSize ? `(${selectedEvent.teamSize})` : ''}
-                    </div>
-                  </div>
-                  <div className="bg-[#061431] p-3 border border-[#2b4c8a]">
-                    <div className="text-[#a7b6d6]">QR Geofence</div>
-                    <div className="text-[#a8e27c] mt-1">{selectedEvent.geofence}</div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <span className="font-pixel-display text-3xl text-[#a8e27c] leading-none">
-                      +{selectedEvent.xpReward}
-                    </span>
-                    <span className="font-pixel-hud text-[10px] text-[#a7b6d6] ml-1.5">
-                      Verified XP
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => toggleReservation(selectedEvent)}
-                    className={`inline-flex items-center gap-2 px-6 py-3 border-2 border-[#061431] font-pixel-hud text-[11px] pixel-shadow cursor-pointer ${
-                      registeredIds[selectedEvent.id]
-                        ? 'bg-[#061431] text-[#a8e27c] border-[#a8e27c]'
-                        : 'bg-[#a8e27c] hover:bg-[#bce998] text-[#0b1f4b]'
-                    }`}
-                  >
-                    {registeredIds[selectedEvent.id] ? (
-                      <>
-                        <CheckCircle2 className="w-4 h-4" /> Reserved (Cancel)
-                      </>
-                    ) : (
-                      <>
-                        {selectedEvent.status === 'WAITLIST' ? 'Join Waitlist' : 'Reserve Seat'}
-                        <ArrowRight className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
-                </div>
+                  {selectedEvent.isLiveBackendEvent ? 'VIEW & REGISTER' : 'EXPLORE LIVE EVENTS'}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Pixel Toast Notification */}
+      {/* Subtle Toast Notice */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-[60] pixel-drop-sm"
+          className="fixed bottom-5 right-5 z-[60] border border-[#B6FF33]/60 bg-[#081330]/96 px-5 py-3.5 text-xs font-medium text-[#F8FAFC] backdrop-blur-md shadow-[0_14px_36px_-12px_rgba(0,0,0,0.8)]"
         >
-          <div className="p-[2px] bg-[#a8e27c] pixel-cut-sm">
-            <div className="px-4 py-3 bg-[#061431] text-[#f4f0e1] font-pixel-hud text-[10px] flex items-center gap-2 pixel-cut-sm">
-              <span className="w-2 h-2 bg-[#a8e27c]" />
-              {toast}
-            </div>
+          <div className="flex items-center gap-2.5">
+            <span className="h-2 w-2 bg-[#B6FF33]" aria-hidden="true" />
+            <span>{toast}</span>
           </div>
         </div>
       )}

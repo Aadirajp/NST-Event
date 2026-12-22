@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Syne, Inter, JetBrains_Mono, Jersey_10, Silkscreen } from "next/font/google";
+import { Geist, Geist_Mono, Syne, Inter, Plus_Jakarta_Sans, JetBrains_Mono, Jersey_10, Silkscreen } from "next/font/google";
 import "./globals.css";
 import { QueryProvider } from "../providers/QueryProvider";
 import { AppThemeProvider } from "../providers/ThemeProvider";
+import { PixelSwordCursor } from "../components/nst/PixelSwordCursor";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,6 +22,12 @@ const syne = Syne({
 
 const inter = Inter({
   variable: "--font-inter",
+  subsets: ["latin"],
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  weight: ["400", "500", "600", "700", "800"],
   subsets: ["latin"],
 });
 
@@ -50,7 +57,7 @@ export const metadata: Metadata = {
     template: '%s | NST Events — Newton School of Technology',
   },
   description:
-    'NST Events (events.nstsdc.org) is the official events, hackathons, and student developer community portal for Newton School of Technology (NST) and NST SDC at ADYPU Pune. Discover campus hackathons, technical workshops, coding competitions, and the annual Neutron techno-cultural fest.',
+    'NST Events (events.nstsdc.org) is the official events, hackathons, and student developer community portal for Newton School of Technology (NST) and NST SDC at ADYPU Pune. Discover year-round campus hackathons, technical workshops, coding competitions, cultural nights, and club showcases.',
   keywords: [
     'NST Events',
     'nst events',
@@ -64,11 +71,8 @@ export const metadata: Metadata = {
     'NST Pune',
     'NST Hackathons',
     'Newton School Events',
-    'Neutron Fest',
-    'Neutron NST',
-    'Campus Technical Events',
-    'Coding Competitions',
     'Tech Workshops Pune',
+    'Year-Round Campus Events',
   ],
   authors: [{ name: 'NST SDC', url: 'https://events.nstsdc.org' }],
   creator: 'Newton School of Technology Student Developer Community',
@@ -190,7 +194,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} ${inter.variable} ${jetbrainsMono.variable} ${jersey10.variable} ${silkscreen.variable} h-full antialiased scroll-smooth`}
+      className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} ${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} ${jersey10.variable} ${silkscreen.variable} h-full antialiased scroll-smooth`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
@@ -205,6 +209,7 @@ export default function RootLayout({
         <AppThemeProvider>
           <QueryProvider>
             {children}
+            <PixelSwordCursor />
           </QueryProvider>
         </AppThemeProvider>
       </body>

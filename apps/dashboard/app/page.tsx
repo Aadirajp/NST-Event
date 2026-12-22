@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     'Campus Events',
     'Hackathons Pune',
     'Dynamic QR Attendance',
-    'Neutron Fest',
+    'Year-Round Campus Events',
   ],
   alternates: {
     canonical: '/',
@@ -53,7 +53,7 @@ async function getPublicEvents(): Promise<LivePublicEventInput[]> {
     });
     if (!res.ok) return [];
     const data = await res.json();
-    return data?.data || [];
+    return Array.isArray(data?.data) ? (data.data as LivePublicEventInput[]) : [];
   } catch {
     return [];
   }

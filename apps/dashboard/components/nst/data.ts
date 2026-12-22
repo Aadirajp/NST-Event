@@ -7,8 +7,324 @@ export type EventTrackCategory =
   | 'CLOUD'
   | 'DESIGN'
   | 'OPENSOURCE'
-  | 'FEST';
+  | 'FEST'
+  | 'MUSIC'
+  | 'ESPORTS'
+  | 'TECH'
+  | 'ART'
+  | 'COMPETITION'
+  | 'CULTURAL'
+  | 'SEMINAR'
+  | 'SPORTS'
+  | 'MEETUP'
+  | 'OTHER';
 
+export const FEST_CONFIG = {
+  eyebrow: 'NEWTON SCHOOL OF TECHNOLOGY PRESENTS',
+  name: 'NST EVENTS',
+  titleCaseName: 'NST Events',
+  shortMark: 'NST EVENTS',
+  edition: 'ALL YEAR • 2026',
+  city: 'Pune',
+  heroTagline: 'YEAR-ROUND CAMPUS EVENTS',
+  heroDateLocation: 'Pune Campus',
+  heroScheduleCue: 'VIEW FULL CALENDAR',
+  campusLabel: 'OUR CAMPUS • PUNE',
+  tagline: 'SAME PEOPLE. NEW WORLD.',
+  institution: 'Newton School of Technology, Pune',
+  scheduleCue: 'ALL YEAR • EVENTS & SHOWCASES',
+  contactEmail: 'support@nstsdc.com',
+  guide: {
+    badge: 'CAMPUS GUIDE',
+    quote: 'Your first stop starts here.',
+    intro:
+      'Year-round hackathons, cultural nights, sports leagues, and student club showcases at Newton School of Technology, Pune — all verified on one official campus portal.',
+    avatarSrc: '/images/campus-guide-avatar.jpg',
+  },
+  headliner: {
+    line1: 'HEADLINER',
+    line2: 'REVEAL SOON',
+    meta: 'LIVE SHOWCASE • ADYPU CAMPUS • MAIN STAGE',
+    tags: ['Stand-up', 'Music'],
+    imageSrc: '/images/crowd-recap.jpg',
+    imageAlt: 'High-energy college stage bathed in purple and cyan spotlight beams',
+  },
+  stats: [
+    { value: 365, suffix: '', label: 'DAYS' },
+    { value: 17, suffix: '+', label: 'EVENTS' },
+    { value: 4, suffix: '+', label: 'CATEGORIES' },
+    { value: 10, suffix: '+', label: 'CLUBS' },
+    { value: 500, suffix: '+', label: 'STUDENTS' },
+  ],
+} as const;
+
+export interface ProShowNightItem {
+  id: string;
+  dayEyebrow: string;
+  title: string;
+  subtitle: string;
+  accentHex: string;
+  islandSrc: string;
+  islandAlt: string;
+  floatClass: string;
+  tags: string[];
+}
+
+export const PRO_SHOW_NIGHTS: ProShowNightItem[] = [
+  {
+    id: 'dj-night',
+    dayEyebrow: 'DAY 1 • FRI',
+    title: 'DJ Night',
+    subtitle: 'Bass drops, cyan lasers, and midnight euphoria under the main fortress sky.',
+    accentHex: '#38BDF8',
+    islandSrc: '/images/proshow-dj-island.jpg',
+    islandAlt: 'Floating pixel-art castle DJ Night stage island',
+    floatClass: 'animate-island-a',
+    tags: ['Live DJ set', 'Laser arena', 'Music'],
+  },
+  {
+    id: 'band-night',
+    dayEyebrow: 'DAY 2 • SAT',
+    title: 'Band Night',
+    subtitle: 'Open-air riffs, acoustic anthems, and golden spotlights across the amphitheatre.',
+    accentHex: '#F59E0B',
+    islandSrc: '/images/proshow-band-island.jpg',
+    islandAlt: 'Floating pixel-art concert Band Night stage island',
+    floatClass: 'animate-island-b',
+    tags: ['Live band', 'Indie rock', 'Open air'],
+  },
+  {
+    id: 'star-night',
+    dayEyebrow: 'DAY 3 • SUN',
+    title: 'Star Night',
+    subtitle: 'Headline performances, comedy sets, and the closing spectacle of the season.',
+    accentHex: '#B6FF33',
+    islandSrc: '/images/proshow-star-island.jpg',
+    islandAlt: 'Floating pixel-art Star Night spotlight stage island',
+    floatClass: 'animate-island-c',
+    tags: ['Stand-up', 'Headliner', 'Finale'],
+  },
+];
+
+export interface FestEventCardData {
+  id: string;
+  slug?: string;
+  title: string;
+  categoryLabel: string;
+  format: 'SOLO' | 'TEAM';
+  description: string;
+  imageSrc?: string;
+  imageAlt: string;
+  footerLabel: string;
+  accentHex: string;
+  venue?: string;
+  dateLabel?: string;
+  clubName?: string;
+  registrationStatus?: string;
+  isLiveBackendEvent: boolean;
+}
+
+/**
+ * Day 0 to Day 3 schedule strip cards (Warm Cream #F4F1EA).
+ */
+export interface DayScheduleCardItem {
+  id: string;
+  eyebrow: string;
+  title: string;
+  summary: string;
+  sessionsLabel: string;
+  imageSrc: string;
+  imageAlt: string;
+  accentHex: string;
+}
+
+export const DAY_SCHEDULE_CARDS: DayScheduleCardItem[] = [
+  {
+    id: 'day-0',
+    eyebrow: 'DAY 0 • THU 19 NOV',
+    title: 'DevForge',
+    summary: 'Kickoff workshops, problem statements, and midnight build sprints across the campus labs.',
+    sessionsLabel: '2 SESSIONS',
+    imageSrc: '/images/day-0-devforge.jpg',
+    imageAlt: 'Pixel-art sunlit terrace workbench with glowing code laptop for Day 0 DevForge',
+    accentHex: '#38BDF8',
+  },
+  {
+    id: 'day-1',
+    eyebrow: 'DAY 1 • FRI 20 NOV',
+    title: 'Ignite',
+    summary: 'Opening ceremony, cultural qualifiers, esports group stages, and the opening DJ Night.',
+    sessionsLabel: '9 SESSIONS',
+    imageSrc: '/images/day-1-ignite.jpg',
+    imageAlt: 'Pixel-art twilight amphitheatre stage lit by golden fire braziers for Day 1 Ignite',
+    accentHex: '#F59E0B',
+  },
+  {
+    id: 'day-2',
+    eyebrow: 'DAY 2 • SAT 21 NOV',
+    title: 'The Battlefield',
+    summary: 'Head-to-head dance cyphers, band wars, LAN semi-finals, and the open-air Band Night.',
+    sessionsLabel: '9 SESSIONS',
+    imageSrc: '/images/day-2-battlefield.jpg',
+    imageAlt: 'Pixel-art competitive coliseum arena with crossed swords for Day 2 The Battlefield',
+    accentHex: '#38BDF8',
+  },
+  {
+    id: 'day-3',
+    eyebrow: 'DAY 3 • SUN 22 NOV',
+    title: 'The Grand Finale',
+    summary: 'Championship finals, prize ceremonies, stand-up comedy, and the closing Star Night headliner.',
+    sessionsLabel: '11 SESSIONS',
+    imageSrc: '/images/day-3-finale.jpg',
+    imageAlt: 'Pixel-art golden championship trophy stage for Day 3 The Grand Finale',
+    accentHex: '#B6FF33',
+  },
+];
+
+/**
+ * Editorial showcase cards displayed on the landing page ONLY when the backend
+ * returns no published events (e.g., offline preview or pre-launch state).
+ * Live API events never fabricate prize pools.
+ */
+export const SHOWCASE_FEST_EVENTS: FestEventCardData[] = [
+  {
+    id: 'showcase-hacknst',
+    title: 'HackNST 36H',
+    categoryLabel: 'TECH',
+    format: 'TEAM',
+    description:
+      'Build real AI systems, developer tools, and full-stack campus utilities in a non-stop 36-hour sprint.',
+    imageSrc: '/images/event-tech.jpg',
+    imageAlt: 'Pixel-art midnight hackathon tech lab',
+    footerLabel: '₹50,000 IN PRIZES',
+    accentHex: '#B6FF33',
+    venue: 'Innovation Labs · Block 1',
+    dateLabel: 'JAN 2026',
+    clubName: 'NST SDC',
+    isLiveBackendEvent: false,
+  },
+  {
+    id: 'showcase-echoes',
+    title: 'Battle of Echoes',
+    categoryLabel: 'CULTURAL',
+    format: 'TEAM',
+    description:
+      'Clash of campus bands and synth-driven duos competing live under the starry amphitheatre sky.',
+    imageSrc: '/images/event-music.jpg',
+    imageAlt: 'Pixel-art starry rooftop music stage',
+    footerLabel: '₹35,000 IN PRIZES',
+    accentHex: '#38BDF8',
+    venue: 'Open Amphitheatre',
+    dateLabel: 'FEB 2026',
+    clubName: 'Soundwave Guild',
+    isLiveBackendEvent: false,
+  },
+  {
+    id: 'showcase-clutch',
+    title: 'Valorant Showdown',
+    categoryLabel: 'ESPORTS',
+    format: 'TEAM',
+    description:
+      'Five-stack tactical brackets fought on LAN stage monitors with live shoutcasting and finals.',
+    imageSrc: '/images/event-esports.jpg',
+    imageAlt: 'Pixel-art cyber esports arena',
+    footerLabel: '₹40,000 IN PRIZES',
+    accentHex: '#B6FF33',
+    venue: 'Arena Lab 1',
+    dateLabel: 'MAR 2026',
+    clubName: 'Esports Collective',
+    isLiveBackendEvent: false,
+  },
+  {
+    id: 'showcase-canvas',
+    title: 'Pixel & Ink Jam',
+    categoryLabel: 'ARTS',
+    format: 'SOLO',
+    description:
+      'Rapid digital art, poster craft, and UI design challenge judged on visual storytelling and polish.',
+    imageSrc: '/images/event-art.jpg',
+    imageAlt: 'Pixel-art campus art and design pavilion',
+    footerLabel: '₹20,000 IN PRIZES',
+    accentHex: '#F59E0B',
+    venue: 'Design Pavilion · Block 2',
+    dateLabel: 'APR 2026',
+    clubName: 'Design Studio',
+    isLiveBackendEvent: false,
+  },
+  {
+    id: 'showcase-dance',
+    title: 'Street Cypher Finals',
+    categoryLabel: 'SPORTS',
+    format: 'TEAM',
+    description:
+      'High-energy athletic showcase, crew choreography, and campus knockout brackets under floodlights.',
+    imageAlt: 'Pixel-art neon arena stage',
+    footerLabel: '₹50,000 IN PRIZES',
+    accentHex: '#F59E0B',
+    venue: 'Main Plaza Stage',
+    dateLabel: 'AUG 2026',
+    clubName: 'Athletics & Choreo',
+    isLiveBackendEvent: false,
+  },
+  {
+    id: 'showcase-film',
+    title: 'Frame by Frame',
+    categoryLabel: 'CULTURAL',
+    format: 'TEAM',
+    description:
+      'Short-film premiere and stage monologue showcase scored on story, lighting, and craft.',
+    imageAlt: 'Pixel-art starry outdoor film and theatre stage',
+    footerLabel: '₹25,000 IN PRIZES',
+    accentHex: '#38BDF8',
+    venue: 'Auditorium A · Block 1',
+    dateLabel: 'OCT 2026',
+    clubName: 'Cinema & Drama Club',
+    isLiveBackendEvent: false,
+  },
+];
+
+export function resolveEventImage(eventType?: string | null): { src: string; alt: string; accent: string } {
+  const type = (eventType || '').toUpperCase();
+  if (type === 'CULTURAL' || type === 'MUSIC') {
+    return { src: '/images/event-music.jpg', alt: 'Pixel-art rooftop music stage', accent: '#38BDF8' };
+  }
+  if (type === 'SPORTS' || type === 'ESPORTS' || type === 'COMPETITION') {
+    return { src: '/images/event-esports.jpg', alt: 'Pixel-art competitive arena', accent: '#B6FF33' };
+  }
+  if (type === 'MEETUP' || type === 'ART' || type === 'DESIGN') {
+    return { src: '/images/event-art.jpg', alt: 'Pixel-art campus art pavilion', accent: '#F59E0B' };
+  }
+  return { src: '/images/event-tech.jpg', alt: 'Pixel-art midnight tech hackathon lab', accent: '#38BDF8' };
+}
+
+export const FEST_FAQS = [
+  {
+    q: 'Who can sign in and register for events?',
+    a: 'Access is open to verified institutional Google accounts: @adypu.edu.in for students and @newtonschool.co for faculty and staff. Every registration is domain-validated directly on the backend.',
+  },
+  {
+    q: 'How do I get my Event Pass and mark attendance?',
+    a: 'Once you register for an event, your pass appears under My Events. At the venue, scan the rotating 30-second dynamic QR code projected by organizers to verify your attendance inside the campus geofence.',
+  },
+  {
+    q: 'Can I register solo or with a team?',
+    a: 'Both formats are supported. Each event card displays whether it is SOLO or TEAM. Team events let captains create a squad, invite teammates via institutional search, and track minimum team requirements.',
+  },
+  {
+    q: 'What happens if an event fills up?',
+    a: 'When an event hits capacity, new entries join the waitlist automatically in order. If a registered participant or full team cancels, the next eligible waitlisted spot promotes automatically with a notification.',
+  },
+  {
+    q: 'Are Pro-Show nights included with student registration?',
+    a: 'Day 1 DJ Night, Day 2 Band Night, and Day 3 Star Night take place at the main ADYPU Pune campus grounds. Entry guidelines and pass windows are shared through the student portal and official announcements.',
+  },
+  {
+    q: 'Where can I find event timings, venues, and club pages?',
+    a: 'Visit Discover Events to search and filter every published session, open Clubs for community rosters and hosted events, or check My Events to toggle between your upcoming list and calendar view.',
+  },
+];
+
+/* Legacy exports retained for backward compatibility with student/home & shared imports */
 export interface CampusEventItem {
   id: string;
   slug: string;
@@ -42,25 +358,6 @@ export interface CampusClubItem {
   leadRole: string;
 }
 
-export interface LeaderboardEntry {
-  rank: number;
-  name: string;
-  handle: string;
-  club: string;
-  events: number;
-  xp: number;
-  badge: string;
-}
-
-export interface ClubLeaderboardEntry {
-  rank: number;
-  name: string;
-  code: string;
-  members: number;
-  attendanceRate: string;
-  xp: number;
-}
-
 export const CAMPUS_EVENTS: CampusEventItem[] = [
   {
     id: 'hacknst-2026',
@@ -76,7 +373,7 @@ export const CAMPUS_EVENTS: CampusEventItem[] = [
     geofence: '120m radius · Verified',
     tagline: 'Thirty-six hours. Real systems. Ship before dawn.',
     description:
-      'Flagship campus hackathon where NST student squads build autonomous AI workflows, developer tools, and full-stack campus utilities reviewed by industry engineers.',
+      'Flagship campus hackathon where NST student squads build autonomous AI workflows, developer tools, and full-stack campus utilities.',
     xpReward: 450,
     seatsTaken: 214,
     seatsTotal: 250,
@@ -114,7 +411,7 @@ export const CAMPUS_EVENTS: CampusEventItem[] = [
     geofence: '80m radius · Verified',
     tagline: 'Six algorithmic rounds. One ticking clock.',
     description:
-      'Timed campus contest featuring dynamic programming, graph theory, and segment trees with live leaderboard scoring and post-contest editorial walkthroughs.',
+      'Timed campus contest featuring dynamic programming, graph theory, and segment trees.',
     xpReward: 220,
     seatsTaken: 142,
     seatsTotal: 150,
@@ -134,7 +431,7 @@ export const CAMPUS_EVENTS: CampusEventItem[] = [
     geofence: '100m radius · Verified',
     tagline: 'Sensors, firmware, and autonomous line runners.',
     description:
-      'Hardware sprint and campus demo day showcasing ESP32 mesh networks, drone telemetry rigs, and custom PCB prototypes built by student squads.',
+      'Hardware sprint and campus demo day showcasing ESP32 mesh networks, drone telemetry rigs, and custom PCB prototypes.',
     xpReward: 300,
     seatsTaken: 64,
     seatsTotal: 80,
@@ -153,7 +450,7 @@ export const CAMPUS_EVENTS: CampusEventItem[] = [
     geofence: '60m radius · Verified',
     tagline: 'Containers, traces, and rolling deploys on real clusters.',
     description:
-      'Deploy a multi-service stack behind Traefik ingress with Prometheus metrics, structured logging, and automated health checks.',
+      'Deploy a multi-service stack behind ingress with metrics, structured logging, and automated health checks.',
     xpReward: 200,
     seatsTaken: 55,
     seatsTotal: 90,
@@ -172,50 +469,11 @@ export const CAMPUS_EVENTS: CampusEventItem[] = [
     geofence: '50m radius · Verified',
     tagline: 'Typography, tokens, motion, and accessible contrast.',
     description:
-      'Live critique and component-building session translating sharp editorial layouts into responsive CSS and accessible React primitives.',
+      'Live critique and component-building session translating editorial layouts into responsive CSS and accessible React primitives.',
     xpReward: 160,
     seatsTaken: 48,
     seatsTotal: 60,
     status: 'OPEN',
-  },
-  {
-    id: 'oss-night-pune',
-    slug: 'oss-night-pune',
-    title: 'Open Source Night',
-    club: 'OSS Collective',
-    category: 'OPENSOURCE',
-    format: 'SOLO',
-    dateLabel: '07 FEB',
-    timeLabel: '06:30 PM IST',
-    venue: 'Amphitheatre Courtyard',
-    geofence: '110m radius · Verified',
-    tagline: 'First PR to production release in one evening.',
-    description:
-      'Mentor-guided contributor sprint across campus repos and upstream open-source libraries with live code reviews and maintainer Q&A.',
-    xpReward: 240,
-    seatsTaken: 96,
-    seatsTotal: 120,
-    status: 'LIVE NOW',
-  },
-  {
-    id: 'neutron-kickoff',
-    slug: 'neutron-kickoff',
-    title: 'Neutron Prep Summit',
-    club: 'Campus Council',
-    category: 'FEST',
-    format: 'TEAM',
-    teamSize: 'Open Squads',
-    dateLabel: '14 FEB',
-    timeLabel: '10:00 AM IST',
-    venue: 'Main Plaza · ADYPU',
-    geofence: '150m radius · Verified',
-    tagline: 'All clubs, one roadmap for NST’s flagship season.',
-    description:
-      'Cross-club kickoff aligning technical tracks, speaker stages, logistics, and volunteer crews ahead of the annual Neutron techno-cultural fest.',
-    xpReward: 350,
-    seatsTaken: 300,
-    seatsTotal: 300,
-    status: 'WAITLIST',
   },
 ];
 
@@ -228,7 +486,7 @@ export const CAMPUS_CLUBS: CampusClubItem[] = [
     tagline: 'Student Developer Community building campus platforms, hackathons, and open-source tools.',
     members: 412,
     eventsHosted: 34,
-    accent: '#a8e27c',
+    accent: '#B6FF33',
     kind: 'HACKATHON',
     leadRole: 'CLUB_ADMIN',
   },
@@ -240,7 +498,7 @@ export const CAMPUS_CLUBS: CampusClubItem[] = [
     tagline: 'Weekly paper readings, model fine-tuning sprints, RAG evaluations, and agent engineering.',
     members: 286,
     eventsHosted: 22,
-    accent: '#6ad5e7',
+    accent: '#38BDF8',
     kind: 'AI',
     leadRole: 'CORE_MEMBER',
   },
@@ -252,7 +510,7 @@ export const CAMPUS_CLUBS: CampusClubItem[] = [
     tagline: 'Structured problem sets, ICPC prep cohorts, and high-tempo bi-weekly contests.',
     members: 334,
     eventsHosted: 41,
-    accent: '#d9a520',
+    accent: '#F59E0B',
     kind: 'SPRINT',
     leadRole: 'CLUB_ADMIN',
   },
@@ -264,7 +522,7 @@ export const CAMPUS_CLUBS: CampusClubItem[] = [
     tagline: 'Autonomous rovers, flight controllers, embedded Rust, and hardware hack nights.',
     members: 168,
     eventsHosted: 18,
-    accent: '#ff7b6b',
+    accent: '#FB7185',
     kind: 'ROBOTICS',
     leadRole: 'CORE_MEMBER',
   },
@@ -276,7 +534,7 @@ export const CAMPUS_CLUBS: CampusClubItem[] = [
     tagline: 'Kubernetes clusters, eBPF labs, self-hosting, CI/CD pipelines, and SRE drills.',
     members: 192,
     eventsHosted: 15,
-    accent: '#6ad5e7',
+    accent: '#38BDF8',
     kind: 'CLOUD',
     leadRole: 'MEMBER',
   },
@@ -288,52 +546,10 @@ export const CAMPUS_CLUBS: CampusClubItem[] = [
     tagline: 'Editorial systems, typography clinics, motion prototypes, and UI accessibility audits.',
     members: 145,
     eventsHosted: 19,
-    accent: '#a8e27c',
+    accent: '#B6FF33',
     kind: 'DESIGN',
     leadRole: 'MEMBER',
   },
 ];
 
-export const STUDENT_LEADERBOARD: LeaderboardEntry[] = [
-  { rank: 1, name: 'Ananya Kulkarni', handle: '@ananya.k', club: 'NST SDC', events: 19, xp: 4120, badge: 'ARCHITECT' },
-  { rank: 2, name: 'Rohan Deshmukh', handle: '@rohan.d', club: 'CP Collective', events: 17, xp: 3890, badge: 'GRANDMASTER' },
-  { rank: 3, name: 'Meera Joshi', handle: '@meera.j', club: 'AI / ML Guild', events: 16, xp: 3640, badge: 'BUILDER' },
-  { rank: 4, name: 'Aditya Patil', handle: '@aditya.p', club: 'NST SDC', events: 15, xp: 3410, badge: 'CORE LEAD' },
-  { rank: 5, name: 'Siddharth Rao', handle: '@sid.rao', club: 'Robotics & IoT', events: 14, xp: 3180, badge: 'MAKER' },
-  { rank: 6, name: 'Tanvi Nair', handle: '@tanvi.n', club: 'Design Studio', events: 13, xp: 2950, badge: 'CRAFT LEAD' },
-];
-
-export const CLUB_LEADERBOARD: ClubLeaderboardEntry[] = [
-  { rank: 1, name: 'NST SDC', code: 'SDC', members: 412, attendanceRate: '94%', xp: 18420 },
-  { rank: 2, name: 'CP Collective', code: 'CPC', members: 334, attendanceRate: '91%', xp: 16210 },
-  { rank: 3, name: 'AI / ML Guild', code: 'AIM', members: 286, attendanceRate: '89%', xp: 14350 },
-  { rank: 4, name: 'Cloud & Systems', code: 'SYS', members: 192, attendanceRate: '88%', xp: 10940 },
-  { rank: 5, name: 'Robotics & IoT', code: 'BOT', members: 168, attendanceRate: '86%', xp: 9810 },
-];
-
-export const PLATFORM_FAQS = [
-  {
-    q: 'Who can sign in to NST-Events?',
-    a: 'Access is restricted to verified institutional Google accounts: @adypu.edu.in for students and @newtonschool.co for faculty and management. OAuth tokens are strictly domain-validated on the backend.',
-  },
-  {
-    q: 'How does dynamic QR attendance prevent proxy check-ins?',
-    a: 'Organizers project a cryptographically rotating TOTP QR code that refreshes every 30 seconds. Each scan validates the live HMAC window, enforces a PostGIS campus geofence, and rejects mock-location spoofing.',
-  },
-  {
-    q: 'Can one student hold different roles across multiple clubs?',
-    a: 'Yes. NST-Events uses a two-tier role model: a single global role (STUDENT, FACULTY_ADMIN, or PLATFORM_ADMIN) plus per-club scoped roles (FACULTY_MENTOR, CLUB_ADMIN, CORE_MEMBER, or MEMBER).',
-  },
-  {
-    q: 'How do team registrations and waitlists work?',
-    a: 'Events can be configured as solo or team-based with min/max squad sizes. Once capacity fills, new registrations automatically join the live waitlist and promote in FIFO order when a seat opens.',
-  },
-  {
-    q: 'What if venue Wi-Fi drops during attendance check-in?',
-    a: 'Authorized organizer devices in Operations Mode support encrypted offline attendance caching with automatic audited reconciliation once connectivity returns.',
-  },
-  {
-    q: 'Does the platform track campus-wide participation & leaderboards?',
-    a: 'Yes. Every verified check-in awards XP toward individual and club leaderboards, giving transparent visibility across all campus activity, hackathons, and technical sprints.',
-  },
-];
+export const PLATFORM_FAQS = FEST_FAQS;

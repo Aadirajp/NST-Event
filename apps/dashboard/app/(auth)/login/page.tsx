@@ -15,6 +15,7 @@ import {
   NstPixelLogo,
   PixelCloud,
 } from '../../../components/nst/PixelArt';
+import { Starfield } from '../../../components/nst/FestMotion';
 
 const SUPPORT_EMAIL = 'support@nstsdc.com';
 
@@ -246,52 +247,52 @@ function LoginContent() {
       <div className="mb-5 flex items-center justify-between">
         <Link
           href="/"
-          className="nst-nav-link inline-flex items-center gap-2 font-pixel-hud text-[10px]"
+          className="nst-nav-link inline-flex items-center gap-2 text-[10px]"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Campus Home
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Fest Home
         </Link>
-        <span className="font-pixel-hud text-[9px] text-[#a8e27c] flex items-center gap-1.5">
-          <span className="w-2 h-2 bg-[#a8e27c] animate-nst-pulse" />
+        <span className="font-pixel-hud text-[9px] text-[#B6FF33] flex items-center gap-1.5">
+          <span className="w-2 h-2 bg-[#B6FF33] animate-nst-pulse" />
           SSO LIVE
         </span>
       </div>
 
-      {/* Main Chamfered Auth Card with unclipped hard gold shadow */}
-      <div className="pixel-drop-gold">
-        <div className="p-[3px] bg-[#6ad5e7] pixel-cut-diag-lg">
-          <div className="bg-[#112a60] p-6 sm:p-8 pixel-cut-diag-lg text-[#f4f0e1]">
+      {/* Main Auth Card */}
+      <div className="relative overflow-hidden border border-[#38BDF8]/35 bg-[#0E1B3D]/92 p-6 sm:p-8 backdrop-blur-md text-[#F8FAFC] shadow-[0_28px_72px_-20px_rgba(0,0,0,0.8)]">
+        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#38BDF8] via-[#B6FF33] to-[#F59E0B]" aria-hidden="true" />
+        <div>
           <div className="flex items-center gap-3 mb-5">
             <NstPixelLogo className="w-10 h-10" />
             <div>
-              <h1 className="font-pixel-display text-4xl leading-none text-[#f4f0e1]">
+              <h1 className="font-pixel-display text-4xl leading-none tracking-wider text-[#F8FAFC]">
                 NST EVENTS
               </h1>
-              <div className="font-pixel-hud text-[9px] text-[#6ad5e7] mt-0.5">
+              <div className="font-editorial text-[10px] font-semibold uppercase tracking-[0.2em] text-[#38BDF8] mt-1">
                 Institutional Access Gateway
               </div>
             </div>
           </div>
 
-          <p className="text-sm text-[#a7b6d6] leading-relaxed mb-6">
+          <p className="text-sm text-[#94A3B8] leading-relaxed mb-6">
             Sign in with your verified institutional Google account to discover campus
-            events, join clubs, reserve seats, and mark dynamic QR attendance.
+            events, join clubs, reserve passes, and mark dynamic QR attendance.
           </p>
 
           {/* Allowed Domains Strip */}
           <div className="grid grid-cols-2 gap-2.5 mb-6">
-            <div className="bg-[#061431] border border-[#2b4c8a] p-3">
-              <div className="font-pixel-hud text-[8px] text-[#a7b6d6] flex items-center gap-1 mb-1">
-                <Lock className="w-3 h-3 text-[#6ad5e7]" /> Students
+            <div className="bg-[#060D21]/85 border border-white/12 p-3">
+              <div className="font-editorial text-[9px] font-semibold uppercase tracking-[0.16em] text-[#94A3B8] flex items-center gap-1 mb-1">
+                <Lock className="w-3 h-3 text-[#38BDF8]" /> Students
               </div>
-              <div className="font-mono text-[11px] text-[#a8e27c] font-semibold">
+              <div className="font-mono text-[11px] text-[#B6FF33] font-semibold">
                 @adypu.edu.in
               </div>
             </div>
-            <div className="bg-[#061431] border border-[#2b4c8a] p-3">
-              <div className="font-pixel-hud text-[8px] text-[#a7b6d6] flex items-center gap-1 mb-1">
-                <ShieldCheck className="w-3 h-3 text-[#d9a520]" /> Faculty
+            <div className="bg-[#060D21]/85 border border-white/12 p-3">
+              <div className="font-editorial text-[9px] font-semibold uppercase tracking-[0.16em] text-[#94A3B8] flex items-center gap-1 mb-1">
+                <ShieldCheck className="w-3 h-3 text-[#F59E0B]" /> Faculty
               </div>
-              <div className="font-mono text-[11px] text-[#6ad5e7] font-semibold">
+              <div className="font-mono text-[11px] text-[#38BDF8] font-semibold">
                 @newtonschool.co
               </div>
             </div>
@@ -299,29 +300,29 @@ function LoginContent() {
 
           {/* Auth Error Callout */}
           {(authError || clientError) && (
-            <div className="mb-5 bg-[#061431] border-2 border-[#ff7b6b] p-4 pixel-cut-sm">
+            <div className="mb-5 bg-[#060D21]/90 border border-[#FB7185]/70 p-4">
               <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="font-pixel-hud text-[9px] text-[#ff7b6b]">
+                <span className="font-pixel-hud text-[9px] text-[#FB7185]">
                   {authError?.badge || 'ERROR'}
                 </span>
                 <button
                   type="button"
                   onClick={handleDismissError}
-                  className="font-pixel-hud text-[9px] text-[#a7b6d6] hover:text-[#f4f0e1] cursor-pointer"
+                  className="font-editorial text-[10px] font-semibold uppercase tracking-[0.12em] text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
                 >
                   Dismiss
                 </button>
               </div>
-              <div className="text-sm font-semibold text-[#f4f0e1]">
+              <div className="text-sm font-semibold text-[#F8FAFC]">
                 {authError?.title || 'Sign-in Error'}
               </div>
-              <p className="text-xs text-[#a7b6d6] mt-1 leading-relaxed">
+              <p className="text-xs text-[#94A3B8] mt-1 leading-relaxed">
                 {authError?.detail || clientError}
               </p>
               {authError?.canContactCoordinator && (
                 <a
                   href={`mailto:${SUPPORT_EMAIL}`}
-                  className="inline-block mt-2 font-pixel-hud text-[9px] text-[#6ad5e7] hover:underline"
+                  className="inline-block mt-2 font-editorial text-[10px] font-semibold uppercase tracking-[0.14em] text-[#38BDF8] hover:underline"
                 >
                   Contact Coordinator →
                 </a>
@@ -341,7 +342,7 @@ function LoginContent() {
           >
             {isLoading ? (
               <>
-                <span className="w-4 h-4 border-2 border-[#0b1f4b]/30 border-t-[#0b1f4b] rounded-full animate-spin" />
+                <span className="w-4 h-4 border-2 border-[#060D21]/30 border-t-[#060D21] rounded-full animate-spin" />
                 Authenticating...
               </>
             ) : (
@@ -359,22 +360,21 @@ function LoginContent() {
               id="btn-dev-student-bypass"
               type="button"
               onClick={handleDevBypass}
-              className="mt-3 w-full nst-btn-primary px-5 py-3 text-[10px]"
+              className="mt-3 w-full nst-btn-primary px-5 py-3 text-[11px]"
             >
               Preview Student Home →
             </button>
           )}
 
-          <div className="mt-6 pt-4 border-t border-[#2b4c8a]/70 flex items-center justify-between font-pixel-hud text-[8px] text-[#a7b6d6]">
+          <div className="mt-6 pt-4 border-t border-white/12 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-[#94A3B8]">
             <span>2-Tier RBAC + RLS</span>
-            <span>ADYPU · PUNE</span>
-          </div>
+            <span>ADYPU • PUNE</span>
           </div>
         </div>
       </div>
 
-      <div className="mt-5 text-center font-pixel-hud text-[9px] text-[#f4f0e1]/65">
-        Newton School of Technology · Student Developer Community
+      <div className="mt-5 text-center font-editorial text-[10px] font-semibold uppercase tracking-[0.2em] text-[#94A3B8]">
+        Newton School of Technology • Pune
       </div>
     </div>
   );
@@ -386,27 +386,28 @@ export default function LoginPage() {
   return (
     <QueryClientProvider client={queryClient}>
       <div className="nst-pixel-theme nst-hero-sky relative min-h-screen w-full flex items-center justify-center px-4 py-12 overflow-hidden">
-        <div className="nst-dots-dark absolute inset-0 pointer-events-none opacity-60" aria-hidden="true" />
+        <Starfield density="full" className="opacity-75" />
+        <div className="nst-dots-dark absolute inset-0 pointer-events-none opacity-45" aria-hidden="true" />
 
         {/* Glowing Moon */}
         <div
-          className="absolute top-[10%] left-[12%] w-28 h-28 sm:w-40 sm:h-40 nst-moon pointer-events-none opacity-90"
+          className="absolute top-[10%] left-[12%] w-24 h-24 sm:w-36 sm:h-36 nst-moon pointer-events-none opacity-85"
           aria-hidden="true"
         />
 
         {/* Drifting Pixel Clouds */}
         <div
-          className="absolute top-[16%] right-[8%] w-32 sm:w-44 opacity-75 animate-nst-drift pointer-events-none"
+          className="absolute top-[16%] right-[8%] w-32 sm:w-44 opacity-55 animate-nst-drift pointer-events-none"
           aria-hidden="true"
         >
-          <PixelCloud className="w-full h-auto" />
+          <PixelCloud className="w-full h-auto" fill="#182C54" shade="#0B1736" highlight="#38BDF8" />
         </div>
         <div
-          className="absolute top-[46%] left-[5%] w-28 opacity-55 animate-nst-drift pointer-events-none hidden sm:block"
+          className="absolute top-[46%] left-[5%] w-28 opacity-45 animate-nst-drift pointer-events-none hidden sm:block"
           style={{ '--dur': '26s', '--delay': '-6s' } as React.CSSProperties}
           aria-hidden="true"
         >
-          <PixelCloud className="w-full h-auto" fill="#e5eef2" shade="#9ec2d3" />
+          <PixelCloud className="w-full h-auto" fill="#1C3463" shade="#0C1938" highlight="#F59E0B" />
         </div>
 
         {/* Campus Skyline Base */}
@@ -416,8 +417,8 @@ export default function LoginPage() {
 
         <Suspense
           fallback={
-            <div className="relative z-10 w-full max-w-md bg-[#112a60] border-2 border-[#6ad5e7] p-8 pixel-cut-diag text-center">
-              <div className="font-pixel-hud text-xs text-[#a8e27c]">Loading Gateway...</div>
+            <div className="relative z-10 w-full max-w-md bg-[#0E1B3D] border border-[#38BDF8]/40 p-8 text-center">
+              <div className="font-pixel-hud text-xs text-[#B6FF33]">Loading Gateway...</div>
             </div>
           }
         >
